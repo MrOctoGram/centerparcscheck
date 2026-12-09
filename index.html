@@ -75,9 +75,61 @@ a{color:inherit}
 .prsel select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:8px 12px;font-size:16px}
 .toplist{padding-left:22px;display:grid;gap:8px}.toplist span{display:block;font-size:13.5px;color:var(--mut)}
 .real{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0 0}
+/* ---------- App-Gerüst ---------- */
+.view[hidden]{display:none}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom));min-height:100vh}
+.appbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--lag);color:#fff}
+.appbar .brand{color:#fff;text-decoration:none;font-family:var(--disp);font-weight:800;font-size:17px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .brand span{font-weight:600;color:#9fd8d6}.appbar .brand span:not(:empty)::before{content:" · "}
+.appbar .pill{min-height:36px;max-width:46vw;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar .gear{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+.view>.in,.view .in{padding-top:22px}
+.hero{padding:22px 0 26px}.hero .in{padding-top:0}
+.hero h1{font-size:clamp(32px,9vw,58px)}
+.startbody .sh{font-size:26px;margin-top:6px}
+.top3{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.t3{display:grid;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;text-decoration:none;color:inherit}
+.t3:hover{border-color:var(--riv)}
+.t3 .th{display:flex;align-items:center;gap:12px}.t3 .rk{font-family:var(--disp);font-weight:800;font-size:28px;color:var(--riv);width:1.2em}
+.t3 h3{font-size:20px;margin:0}.t3 .loc{font-size:14px;color:var(--mut)}.t3 .ring{margin-left:auto;flex:none}
+.t3 p{margin:0;font-size:15.5px}
+.t3 .kp{margin:0}.t3 .go{font-weight:700;color:var(--riv);font-size:15px}
+.startacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.seg2{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--soft);border-radius:14px;padding:4px;margin:0 0 20px;position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:4}
+.seg2 button{flex:1 0 auto;min-height:40px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;font-size:14.5px;cursor:pointer;white-space:nowrap}
+.seg2 button[aria-selected=true]{background:var(--card);color:var(--lag);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.panel[hidden]{display:none}
+.panel h2{margin-top:0}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:700;text-decoration:none;color:var(--riv);margin:-6px 0 8px}
+.dt .ch{display:flex;align-items:flex-start;gap:12px;margin:14px 0 8px}.dt .ch h2{margin:0;font-size:clamp(26px,7vw,40px)}
+.dt .loc{color:var(--mut);font-size:15px}.dt .ring{margin-left:auto;flex:none}
+.dt .gal,.dt .pic{border-radius:18px;overflow:hidden}
+.dt .blk{margin:0 0 22px}.dt .blk h3{font-size:19px;margin:0 0 8px}
+.dt .acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.infos{font-size:14px;color:var(--mut)}.infos ul{padding-left:18px}
+#sDlg{border:0;border-radius:22px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}
+#sDlg::backdrop{background:rgba(5,30,32,.55)}
+.sbox{padding:18px 20px 22px}.shd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shd h2{margin:0;font-size:22px}.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:18px;cursor:pointer}
+.sbox h3{font-size:17px;margin:18px 0 8px}
+.sprof{display:flex;flex-wrap:wrap;gap:8px}
+.sprof button{min-height:42px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.sprof button[aria-pressed=true]{background:var(--lag);border-color:var(--lag);color:#fff}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sbox .wt{padding:12px 14px}
+@media(min-width:880px){main .in{max-width:1080px}}
+section.view{padding:0}
+.hero .mode{display:none}
+.hero p{font-size:17px}
+.dt .ch{display:flex;padding:0}.dt .vd{padding:0;font-size:17px}.dt .ours{margin:10px 0 0}.dt .kp{padding:12px 0 0}.dt .acts{padding:0}
+.dt .dtb{display:grid;gap:4px}.dt .pc{margin:0 0 22px}
+.t3 .kp{padding:0}
+
 </style>
 </head>
 <body>
+<div class="appbar"><a class="brand" href="#start">Center Parcs<span id="abTitle"></span></a><button type="button" class="pill" id="profBtn" data-open="settings" aria-label="Profil und Gewichtung"></button><button type="button" class="gear" data-open="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.7 7.7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>
+<main id="main">
 
 <style>
 .hero{background:linear-gradient(180deg,#0b4d4f 0%,#0d5f61 55%,#0b4d4f 100%);color:#fff;padding:calc(36px + env(safe-area-inset-top)) 0 20px;overflow:hidden}
@@ -96,20 +148,22 @@ a{color:inherit}
 @keyframes flow{to{stroke-dashoffset:-60}}
 .hint{font-size:14px;color:#9fd8d6;margin:4px 0 0}
 </style>
+<section class="view" data-view="start">
 <header class="hero">
-<div class="in hgrid">
-<div>
+<div class="in">
 <div class="mode" id="mode" role="group" aria-label="Reiseprofil"></div>
 <h1>Unser nächster Center Parcs</h1>
 <p id="pIntro"></p>
 <div class="facts" id="pFacts"></div>
 </div>
-<div>
-<div class="river" id="river" aria-label="Die fünf besten Parks als Wildwasserbahn"><svg id="rsvg"></svg></div>
-<p class="hint">Die Top 5 nach unserer Gewichtung. Antippen springt zum Steckbrief.</p>
-</div>
-</div>
 </header>
+<div class="in startbody">
+<h2 class="sh">Die Top 3 für euch</h2>
+<p class="lead" id="topLead"></p>
+<div class="top3" id="top3"></div>
+<div class="startacts"><a class="btn fill" href="#parks">Alle Parks ansehen</a><button class="btn" type="button" data-open="settings">Gewichtung anpassen</button></div>
+</div>
+</section>
 
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
@@ -134,9 +188,10 @@ a{color:inherit}
 .wt input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--riv)}
 .wt .btn{margin-top:14px}
 </style>
-<section id="rangliste"><div class="in">
-<h2>Die Rangliste</h2>
-<p class="lead">Gesamtnote von 0 bis 5 aus sieben Kriterien. Die Wildwasserbahn zählt am meisten. Ihr seid anderer Meinung? Gewichtung anpassen – alles sortiert sich sofort neu.</p>
+<section class="view" data-view="park"><div class="in" id="detail"></div></section>
+<section class="view" data-view="parks" id="rangliste"><div class="in">
+<h2>Alle Parks</h2>
+<p class="lead">Sortiert nach eurer Gesamtnote (0–5). Antippen öffnet den Steckbrief. Die Gewichtung stellt ihr über das Zahnrad oben ein.</p>
 <div class="board">
 <div>
 <p class="pout" id="pOut" hidden></p>
@@ -150,12 +205,7 @@ a{color:inherit}
 <div id="list"></div>
 <div class="leg" id="leg"></div>
 </div>
-<details class="wt" id="wt">
-<summary>Gewichtung anpassen</summary>
-<p>0 = egal, 6 = sehr wichtig. Wird auf diesem Gerät gespeichert.</p>
-<div id="sl"></div>
-<button class="btn" id="rst" type="button">Zurücksetzen</button>
-</details>
+
 </div>
 </div></section>
 
@@ -176,14 +226,19 @@ a{color:inherit}
 .cmp .best .stars{color:var(--pine)}
 .cmp .big{font-family:var(--disp);font-weight:800;font-size:24px}
 </style>
-<section id="vergleich" class="alt"><div class="in">
+<section class="view" data-view="vergleich" id="vergleich"><div class="in">
+<div class="seg2" id="cmpSeg" role="tablist" aria-label="Vergleich"><button type="button" role="tab" data-c="parks" aria-selected="true">Parks nebeneinander</button><button type="button" role="tab" data-c="slides" aria-selected="false">Rutschen-Check</button></div>
+<div class="panel" data-cpanel="parks">
 <h2>Direktvergleich</h2>
 <p class="lead">Bis zu drei Parks auswählen und nebeneinander sehen. Grün markiert den besten Wert in jeder Zeile.</p>
 <div class="pick" id="pick" role="group" aria-label="Parks für den Vergleich"></div>
 <div class="cmp" id="cmp"></div>
-<h3 style="font-size:24px;margin-top:32px">Rutschen-Check</h3>
+</div>
+<div class="panel" data-cpanel="slides" hidden>
+<h2>Rutschen-Check</h2>
 <p class="lead">Wie nah kommt jede Wildwasserbahn an „ganz lang, wild geschwungen, im Tunnel – aber nicht so steil wie in Het Heijderbos“? Tippen öffnet den Steckbrief.</p>
 <div id="slides"></div>
+</div>
 </div></section>
 
 <style>
@@ -279,11 +334,7 @@ a{color:inherit}
 .fk span{display:inline-flex;align-items:center;gap:5px}
 @media(max-width:400px){.pc{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="parks"><div class="in">
-<h2>Die Parks im Detail</h2>
-<p class="lead">In der Reihenfolge der aktuellen Rangliste, mit Video zur Wildwasserbahn, allen Restaurants und Link zur Buchung. Gestrichelter Rand: Da waren wir schon.</p>
-<div class="cards" id="cards"></div>
-</div></section>
+
 
 <style>
 .calc{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
@@ -307,38 +358,14 @@ a{color:inherit}
 .res .note{font-size:13px;color:#a9d8d6;margin-top:12px}
 .res .btn{border-color:#fff;color:#fff;margin-top:6px}
 </style>
-<section id="preise"><div class="in">
+<section class="view" data-view="preise" id="preise"><div class="in">
 <h2>Echte Preise, Sonntag bis Freitag</h2>
 <p class="lead">Ein täglicher Check liest bei Center Parcs die Preise: für jeden Park das günstigste Angebot je Haustyp und für die zehn Favoriten jeden Anreise-Sonntag der nächsten Monate, jeweils Sonntag bis Freitag. So seht ihr, wann es günstig wird.</p>
 <p class="note" id="prStand"></p>
 <div id="prices"></div>
 <p class="note">Preise ohne Kurtaxe, so wie Center Parcs sie anzeigt. Gebucht wird nichts. Welche Parks beobachtet werden, steht in <code>watch.json</code> im Repo.</p>
 </div></section>
-<section id="kosten" class="alt"><div class="in">
-<h2>Was kostet uns das?</h2>
-<p class="lead">Park, Haus und Zeitraum wählen – der Rechner schätzt den Preis pro Person. Ein grober Richtwert, keine Live-Preise.</p>
-<div class="calc">
-<div class="form">
-<label for="cPark">Park<select id="cPark"></select></label>
-<div class="lbl">Haus (6 Personen, 3 Schlafzimmer)<div class="seg" id="cHouse"></div></div>
-<div class="lbl">Zeitraum<div class="seg" id="cSeason"></div></div>
-<div class="lbl">Aufenthalt<div class="seg" id="cStay"></div></div>
-<div class="two">
-<label for="cPers">Personen<input id="cPers" type="number" min="1" max="12" value="4" inputmode="numeric"></label>
-<label for="cExtra">Extras gesamt (€)<input id="cExtra" type="number" min="0" step="10" value="0" inputmode="numeric"></label>
-</div>
-</div>
-<div class="res" aria-live="polite">
-<div style="color:#bfe9e7;font-weight:700" id="rTitle"></div>
-<div class="pp" id="rPP"></div>
-<div class="rng" id="rRange"></div>
-<table id="rTab"></table>
-<p class="note">Schätzung aus Beispielpreisen und Aktionen 2026; Center Parcs ändert die Preise täglich. Kurtaxe geschätzt. Extras wie Bettwäsche, Wunschlage oder Halbpension selbst eintragen.</p>
-<p class="real" id="rReal" hidden></p>
-<a class="btn" id="rLink" href="#">Echten Preis beim Park prüfen</a>
-</div>
-</div>
-</div></section>
+
 
 <style>
 .lanes{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px 16px 14px}
@@ -362,7 +389,25 @@ a{color:inherit}
 .tips ul{margin:0;padding-left:18px}
 .tips li{margin:6px 0}
 </style>
-<section id="kalender"><div class="in">
+
+
+<style>
+footer{padding:36px 0 calc(110px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+footer ul{padding-left:18px}
+footer code{font-size:13px}
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:color-mix(in srgb,var(--lag) 93%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:5px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.tabs a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:11px 1px;border-radius:999px;white-space:nowrap}
+.tabs a.on{background:rgba(255,255,255,.18)}
+@media(max-width:400px){.tabs a{font-size:12px}}
+@media(min-width:880px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:600px}}
+</style>
+
+
+<section class="view" data-view="planen" id="planen"><div class="in">
+<div class="seg2" id="planSeg" role="tablist" aria-label="Planen">
+<button type="button" role="tab" data-p="kalender" aria-selected="true">Kalender</button><button type="button" role="tab" data-p="kosten" aria-selected="false">Kosten</button><button type="button" role="tab" data-p="wetter" aria-selected="false">Wetter</button><button type="button" role="tab" data-p="tipps" aria-selected="false">Tipps</button><button type="button" role="tab" data-p="infos" aria-selected="false">Infos</button>
+</div>
+<div class="panel" data-panel="kalender" id="kalender">
 <h2>Ferienkalender 2027</h2>
 <p class="lead">Wann sind die Parks voll? Schulferien in allen 16 Bundesländern, den Niederlanden, Belgien, Frankreich, Luxemburg und Dänemark. Ein Land antippen klappt seine Regionen auf. Mit dem Häkchen legt ihr fest, welche Regionen für die freien Fenster zählen. Standard: NRW, die Niederlande und Flandern, also die Gäste der Parks in eurer Nähe.</p>
 <div class="lanes" id="lanes"></div>
@@ -371,12 +416,39 @@ a{color:inherit}
 <div class="wins" id="wins"></div>
 <div class="win duo-win" id="duoDec" hidden></div>
 <p class="feast" id="feast"></p>
-<h3 style="font-size:24px;margin-top:28px">Wetter in der Nebensaison</h3>
+</div>
+<div class="panel" data-panel="kosten" id="kosten" hidden>
+<h2>Was kostet uns das?</h2>
+<p class="lead">Park, Haus und Zeitraum wählen – der Rechner schätzt den Preis pro Person. Gibt es echte Preise aus dem täglichen Check, stehen sie im Ergebnis.</p>
+<div class="calc">
+<div class="form">
+<label for="cPark">Park<select id="cPark"></select></label>
+<div class="lbl">Haus (6 Personen, 3 Schlafzimmer)<div class="seg" id="cHouse"></div></div>
+<div class="lbl">Zeitraum<div class="seg" id="cSeason"></div></div>
+<div class="lbl">Aufenthalt<div class="seg" id="cStay"></div></div>
+<div class="two">
+<label for="cPers">Personen<input id="cPers" type="number" min="1" max="12" value="4" inputmode="numeric"></label>
+<label for="cExtra">Extras gesamt (€)<input id="cExtra" type="number" min="0" step="10" value="0" inputmode="numeric"></label>
+</div>
+</div>
+<div class="res" aria-live="polite">
+<div style="color:#bfe9e7;font-weight:700" id="rTitle"></div>
+<div class="pp" id="rPP"></div>
+<div class="rng" id="rRange"></div>
+<table id="rTab"></table>
+<p class="note">Schätzung aus Beispielpreisen und Aktionen 2026; Center Parcs ändert die Preise täglich. Kurtaxe geschätzt. Extras wie Bettwäsche, Wunschlage oder Halbpension selbst eintragen.</p>
+<p class="real" id="rReal" hidden></p>
+<a class="btn" id="rLink" href="#">Echten Preis beim Park prüfen</a>
+</div>
+</div>
+</div>
+<div class="panel" data-panel="wetter" hidden><h2>Wetter in der Nebensaison</h2>
 <p class="lead">Durchschnitt der Jahre 2021–2025: Höchstwert am Tag, Tiefstwert in der Nacht und Tage mit mindestens 1 mm Regen pro Monat.</p>
 <div class="chips" id="wxm" role="group" aria-label="Monat"></div>
 <div id="wx"></div>
 <p class="note" style="font-size:13px;color:var(--mut);margin-top:8px">Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), Modell-Reanalyse am Parkstandort.</p>
-<div class="tips">
+</div>
+<div class="panel" data-panel="tipps" hidden><h2>Tipps</h2><div class="tips">
 <div>
 <h3>So buchen wir clever</h3>
 <ul>
@@ -395,19 +467,8 @@ a{color:inherit}
 </ul>
 </div>
 </div>
-</div></section>
-
-<style>
-footer{padding:36px 0 calc(110px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
-footer ul{padding-left:18px}
-footer code{font-size:13px}
-.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:color-mix(in srgb,var(--lag) 93%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:5px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.tabs a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:11px 1px;border-radius:999px;white-space:nowrap}
-.tabs a.on{background:rgba(255,255,255,.18)}
-@media(max-width:400px){.tabs a{font-size:12px}}
-@media(min-width:880px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:600px}}
-</style>
-<footer><div class="in">
+</div>
+<div class="panel infos" data-panel="infos" hidden><h2>Über diese Seite</h2>
 <div class="app" id="app" hidden><div><h3>Als App aufs Handy</h3><p id="appTxt">Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen. Danach funktioniert die Seite auch offline.</p></div><button type="button" class="btn fill" id="appBtn" hidden>Installieren</button></div>
 <h3 style="font-size:20px;color:var(--ink)">Quellen</h3>
 <p>Sterne und Noten sind unsere eigene Einschätzung, keine offiziellen Bewertungen. Fahrzeiten ohne Stau per OpenStreetMap-Routing (OSRM) ab Leverkusen. Unterkunftszahlen laut Center Parcs Meetings &amp; Events. Gästenoten von Parkvakanties.nl (1–10): Dort liegen alle Center Parcs nur zwischen 5,4 und 6,1. Restaurants laut den Parkseiten von Center Parcs (Stand Herbst 2026), die Auswahl ändert sich laufend. Stand: Dezember 2026.</p>
@@ -423,12 +484,26 @@ footer code{font-size:13px}
 <li>happycow.net, touristik-aktuell.de, mydealz.de, urlaubspiraten.de, tui.nl</li>
 </ul>
 <p>Rutschen-Steckbrief und Aktivitäten: Parkseiten von Center Parcs, parkvakanties.nl, reischeck.nl, ANWB. Wetter: Open-Meteo.com (CC BY 4.0).</p>
-</div></footer>
-
-<nav class="tabs" aria-label="Abschnitte">
-<a href="#rangliste" data-s="rangliste">Ranking</a><a href="#vergleich" data-s="vergleich">Vergleich</a><a href="#parks" data-s="parks">Parks</a><a href="#preise" data-s="preise">Preise</a><a href="#kosten" data-s="kosten">Kosten</a><a href="#kalender" data-s="kalender">Kalender</a>
+</div>
+</div></section>
+</main>
+<nav class="tabs" aria-label="Ansichten">
+<a href="#start" data-v="start">Start</a><a href="#parks" data-v="parks">Parks</a><a href="#vergleich" data-v="vergleich">Vergleich</a><a href="#preise" data-v="preise">Preise</a><a href="#planen" data-v="planen">Planen</a>
 </nav>
 
+<dialog id="sDlg" aria-labelledby="sTitle"><div class="sbox">
+<div class="shd"><h2 id="sTitle">Profil und Gewichtung</h2><button type="button" class="x" id="sClose" aria-label="Schließen">✕</button></div>
+<h3>Wer fährt mit?</h3>
+<div class="sprof" id="sProf"></div>
+<div class="sbtns"><button type="button" class="btn" id="sEdit">Profil bearbeiten</button><button type="button" class="btn" id="sNew">Neues Profil</button></div>
+<h3>Was ist euch wichtig?</h3>
+<div class="wt">
+
+<p>0 = egal, 6 = sehr wichtig. Wird auf diesem Gerät gespeichert.</p>
+<div id="sl"></div>
+<button class="btn" id="rst" type="button">Zurücksetzen</button>
+</div>
+</div></dialog>
 <dialog id="pDlg" aria-labelledby="pTitle"><form id="pForm" novalidate>
 <h2 id="pTitle">Profil einstellen</h2>
 <p class="note" style="margin:0">Ein Profil merkt sich, wer mitfährt und was euch wichtig ist. Die Gewichtung stellt ihr in der Rangliste ein; sie wird pro Profil gespeichert.</p>

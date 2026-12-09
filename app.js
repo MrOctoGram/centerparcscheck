@@ -182,7 +182,6 @@ const ring = sc => { const r = 27, C = 2 * Math.PI * r; return `<svg class="ring
 
 $('sl').innerHTML = K.map((k, i) => `<label for="w${i}">${k}<output id="o${i}">${w[i]}</output><input type="range" id="w${i}" min="0" max="6" step="1" value="${w[i]}"></label>`).join('');
 $('leg').innerHTML = K.map((k, i) => `<span style="--c:${COL[i]}">${k}</span>`).join('');
-if (matchMedia('(min-width:880px)').matches) $('wt').open = true;
 
 function renderRank() {
   const S = sw();
@@ -195,10 +194,9 @@ function renderRank() {
   $('pOut').hidden = !out.length;
   document.querySelector('#flt [data-f=all]').textContent = `Alle ${ranked.length}`;
   const vis = ranked.filter(p => filter === 'all' || (filter === 'new' && !p.known) || (filter === 'known' && p.known) || (filter === 'ww' && p.s[0] > 1) || (filter === 'near' && mins(p.d) <= 180));
-  $('list').innerHTML = vis.map(p => `<a class="lr" href="#${p.id}"><span class="n">${p.r}</span><span class="nm">${esc(p.n)}${p.known ? '<span class="tag">waren wir</span>' : ''}<small>${p.c} · ca. ${p.d}</small></span><span class="v">${fmt(p.sc)}</span><span class="bar" aria-hidden="true">${p.s.map((v, i) => `<i style="width:${(w[i] * val(v) / S / 5 * 100).toFixed(2)}%;background:${COL[i]}"></i>`).join('')}</span></a>`).join('');
-  $('cards').innerHTML = vis.map(card).join('');
+  $('list').innerHTML = vis.map(p => `<a class="lr" href="#park/${p.id}"><span class="n">${p.r}</span><span class="nm">${esc(p.n)}${p.known ? '<span class="tag">waren wir</span>' : ''}<small>${p.c} · ca. ${p.d}</small></span><span class="v">${fmt(p.sc)}</span><span class="bar" aria-hidden="true">${p.s.map((v, i) => `<i style="width:${(w[i] * val(v) / S / 5 * 100).toFixed(2)}%;background:${COL[i]}"></i>`).join('')}</span></a>`).join('');
   K.forEach((k, i) => $('o' + i).textContent = w[i]);
-  drawRiver(); renderPick(); renderCmp();
+  renderTop3(); renderPick(); renderCmp(); if (view === 'park') renderDetail();
 }
 
 
@@ -235,7 +233,7 @@ function actBox(p) {
 }
 function renderSlides() {
   const ps = P.slice().sort((a, b) => b.slide.fit - a.slide.fit || (b.slide.len || 0) - (a.slide.len || 0));
-  $('slides').innerHTML = `<div class="sltab"><div class="h"><span>Park</span><span>Länge</span><span>Tempo</span><span>Passt</span></div>${ps.map(p => `<a href="#${p.id}" class="r"><span><b>${esc(p.n)}</b>${p.known ? '<em>waren wir</em>' : ''}<small>${esc(p.slide.txt)}</small></span><span>${p.slide.len === 0 ? '–' : p.slide.len ? p.slide.len + ' m' : '?'}</span><span>${TEMPO(p.slide.tempo)}</span><span>${fitDots(p.slide.fit)}</span></a>`).join('')}</div>`;
+  $('slides').innerHTML = `<div class="sltab"><div class="h"><span>Park</span><span>Länge</span><span>Tempo</span><span>Passt</span></div>${ps.map(p => `<a href="#park/${p.id}" class="r"><span><b>${esc(p.n)}</b>${p.known ? '<em>waren wir</em>' : ''}<small>${esc(p.slide.txt)}</small></span><span>${p.slide.len === 0 ? '–' : p.slide.len ? p.slide.len + ' m' : '?'}</span><span>${TEMPO(p.slide.tempo)}</span><span>${fitDots(p.slide.fit)}</span></a>`).join('')}</div>`;
 }
 
 /* ---------- Wetter (Open-Meteo, Mittel 2021–2025) ---------- */
@@ -269,54 +267,54 @@ function loadWx() {
     .then(j => { wxData = wxCompute(Array.isArray(j) ? j : [j]); store.set('cpwx2', wxData); renderWx(); })
     .catch(() => { $('wx').innerHTML = '<p class="note">Die Wetterdaten konnten gerade nicht geladen werden. Beim nächsten Öffnen mit Internet klappt es wieder.</p>'; });
 }
-function card(p) {
+let dtab = 'ueberblick';
+const DTABS = [['ueberblick', 'Überblick'], ['rutschen', 'Rutschen'], ['haeuser', 'Häuser'], ['essen', 'Essen'], ['umgebung', 'Umgebung']];
+function detail(p) {
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`Center Parcs ${p.n} Wildwasserbahn`);
   const veg = p.food.filter(f => f[2] === 'v').length;
-  return `<article class="card${p.known ? ' known' : ''}" id="${p.id}">
-${gallery(p)}
-<div class="ch"><div><h3>${esc(p.n)}</h3><div class="loc">${esc(p.loc)} (${p.c})${p.known ? '<span class="tag">waren wir</span>' : ''}</div></div>${ring(p.sc)}</div>
-<div class="vd">${esc(p.v)}</div>${p.o ? `<div class="ours">${esc(p.o)}</div>` : ''}
-<div class="kp"><span>${p.d} Fahrt</span>${p.houses ? `<span>${esc(p.houses)}</span>` : ''}<span>Supermarkt ${p.sm[0][2] < 1.5 ? 'um die Ecke' : `ab ${km(p.sm[0][2])}`}</span><span>Wildwasser ${st(p.s[0])}</span><span>${p.food.length} Restaurants${veg ? `, ${veg} mit Veggie` : ''}</span>${p.g !== '–' ? `<span>Gäste ${p.g}</span>` : ''}</div>
-<div class="acts"><a class="btn fill" href="${p.url}" target="_blank" rel="noopener">Ansehen und buchen</a>${p.vid ? `<a class="btn" href="${p.vid}" target="_blank" rel="noopener">Video vom Bad</a>` : ''}<a class="btn" href="${yt}" target="_blank" rel="noopener">Bahn auf YouTube</a></div>
-<details><summary>Steckbrief</summary><div class="bd">
-<div><h4>Rutschen-Steckbrief</h4>${slideBox(p)}</div>
-<div><h4>Aktivitäten</h4>${actBox(p)}</div>
-<div><h4>Häuser für 6</h4><p>${esc(p.h)}</p></div>
-<div class="hp" data-hp="${p.id}">${housePrices(p)}</div>
-<div class="crit">${K.map((k, i) => `<span>${k}</span><span class="stars">${st(p.s[i])}</span>`).join('')}</div>
-<div class="pc"><div class="p"><h4>Pro</h4><ul>${p.p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="c"><h4>Contra</h4><ul>${p.cn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
-<div><h4>Restaurants</h4><ul class="food">${p.food.map(f => `<li><span class="dot ${f[2] || ''}"></span><span><b>${esc(f[0])}</b> – ${esc(f[1])}</span></li>`).join('')}</ul>
+  const blk = (t, body) => `<div class="blk"><h3>${t}</h3>${body}</div>`;
+  const tabs = {
+    ueberblick: `<div class="vd">${esc(p.v)}</div>${p.o ? `<div class="ours">${esc(p.o)}</div>` : ''}
+<div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0])}</span><span>${p.food.length} Restaurants${veg ? `, ${veg} mit Veggie` : ''}</span><span>Supermarkt ${p.sm[0][2] < 1.5 ? 'um die Ecke' : `ab ${km(p.sm[0][2])}`}</span>${p.g !== '–' ? `<span>Gäste ${p.g}</span>` : ''}</div>
+<div class="acts"><a class="btn fill" href="${p.url}" target="_blank" rel="noopener">Ansehen und buchen</a></div>
+${blk('Bewertung', `<div class="crit">${K.map((k, i) => `<span>${k}</span><span class="stars">${st(p.s[i])}</span>`).join('')}</div>`)}
+<div class="pc blk"><div class="p"><h4>Pro</h4><ul>${p.p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="c"><h4>Contra</h4><ul>${p.cn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+${blk('Beste Reisezeit', `<p>${esc(p.t)}</p>`)}`,
+    rutschen: `${blk('Wildwasserbahn', `<p>${esc(p.ww)}</p>`)}${blk('Rutschen-Steckbrief', slideBox(p))}
+<div class="acts">${p.vid ? `<a class="btn fill" href="${p.vid}" target="_blank" rel="noopener">Video vom Bad</a>` : ''}<a class="btn" href="${yt}" target="_blank" rel="noopener">Bahn auf YouTube</a></div>`,
+    haeuser: `<div class="blk hp">${housePrices(p)}</div>${blk('Besondere Häuser', `<p>${esc(p.h)}</p>`)}
+${blk('Größe und Parkplan', `<p>${p.houses ? esc(p.houses) + '. ' : ''}${sizeTxt(p)}</p><p style="margin-top:8px"><a href="${p.url}/anreise" target="_blank" rel="noopener">Parkplan (PDF) auf der Anreise-Seite</a></p>`)}
+${blk('Preis-Schätzung für 6', `<p>${esc(p.e)}</p>`)}`,
+    essen: `${blk('Restaurants', `<ul class="food">${p.food.map(f => `<li><span class="dot ${f[2] || ''}"></span><span><b>${esc(f[0])}</b> – ${esc(f[1])}</span></li>`).join('')}</ul>
 <div class="fk"><span><i class="dot v"></i>Veggie ausdrücklich</span><span><i class="dot p"></i>Pizza und Pasta</span><span><i class="dot m"></i>Für Fleischfans</span></div>
-${p.foodNote ? `<p style="font-size:14px;color:var(--mut);margin-top:6px">${esc(p.foodNote)}</p>` : ''}
-<p style="margin-top:8px"><a href="${p.url}/essen-geschafte" target="_blank" rel="noopener">Speisekarten auf der Parkseite</a></p></div>
-<div><h4>Supermärkte in der Nähe</h4><ul class="sm">${p.sm.map(m => `<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span><span class="km">${km(m[2])}</span></li>`).join('')}</ul>
-<p class="note">${esc(p.smNote)} Der Parkshop ist praktisch für Kleinigkeiten, aber spürbar teurer. Entfernungen sind Luftlinie, die Fahrstrecke ist etwas länger.</p></div>
-<div><h4>Größe und Parkplan</h4><p>${p.houses ? esc(p.houses) + '. ' : ''}${sizeTxt(p)}</p><p style="margin-top:8px"><a href="${p.url}/anreise" target="_blank" rel="noopener">Parkplan (PDF) auf der Anreise-Seite</a> · <a href="https://www.openstreetmap.org/#map=15/${p.geo[0]}/${p.geo[1]}" target="_blank" rel="noopener">Umgebung auf OpenStreetMap</a></p></div>
-<div><h4>Beste Reisezeit</h4><p>${esc(p.t)}</p></div>
-<div><h4>Preis für 6 (Schätzung)</h4><p>${esc(p.e)}</p></div>
-</div></details></article>`;
+${p.foodNote ? `<p class="note">${esc(p.foodNote)}</p>` : ''}<p style="margin-top:8px"><a href="${p.url}/essen-geschafte" target="_blank" rel="noopener">Speisekarten auf der Parkseite</a></p>`)}
+${blk('Supermärkte in der Nähe', `<ul class="sm">${p.sm.map(m => `<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span><span class="km">${km(m[2])}</span></li>`).join('')}</ul><p class="note">${esc(p.smNote)} Der Parkshop ist praktisch für Kleinigkeiten, aber spürbar teurer. Entfernungen sind Luftlinie.</p>`)}`,
+    umgebung: `${blk('Aktivitäten', actBox(p))}${blk('Karte', `<p><a href="https://www.openstreetmap.org/#map=15/${p.geo[0]}/${p.geo[1]}" target="_blank" rel="noopener">Umgebung auf OpenStreetMap</a></p>`)}`
+  };
+  return `<article class="dt${p.known ? ' known' : ''}"><a class="back" href="#parks">← Alle Parks</a>
+${gallery(p)}
+<div class="ch"><div><h2>${esc(p.n)}</h2><div class="loc">${esc(p.loc)} (${p.c})${p.known ? '<span class="tag">waren wir</span>' : ''}</div></div>${ring(p.sc)}</div>
+<div class="seg2" role="tablist" aria-label="Steckbrief">${DTABS.map(([k, n]) => `<button type="button" role="tab" data-dt="${k}" aria-selected="${k === dtab}">${n}</button>`).join('')}</div>
+<div class="dtb">${tabs[dtab]}</div></article>`;
+}
+let detailId = null;
+function renderDetail() {
+  const p = ranked.find(x => x.id === detailId) || (() => { const q = P.find(x => x.id === detailId); return q && { ...q, sc: q.s.reduce((a, v, i) => a + w[i] * val(v), 0) / sw(), r: '–' }; })();
+  if (!p) { location.hash = '#parks'; return; }
+  $('detail').innerHTML = detail(p); $('abTitle').textContent = p.n;
+  const sel = $('detail').querySelector('.seg2 [aria-selected=true]'); if (sel) sel.parentNode.scrollLeft = sel.offsetLeft - 8;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return; dtab = b.dataset.dt; renderDetail(); const s = $('detail').querySelector('.seg2'); if (s.getBoundingClientRect().top < 60) s.scrollIntoView(); });
+function renderTop3() {
+  const pp = cur();
+  $('topLead').textContent = `Nach eurer Gewichtung im Profil „${pp.name}“.`;
+  $('top3').innerHTML = ranked.slice(0, 3).map(p => {
+    const f = typeof fitOf === 'function' ? fitOf(p.id) : null, best = f && f.length ? f.reduce((m, t) => t.h.at(-1)[1] < m.h.at(-1)[1] ? t : m) : null;
+    return `<a class="t3" href="#park/${p.id}"><div class="th"><span class="rk">${p.r}</span><div><h3>${esc(p.n)}</h3><div class="loc">${esc(p.loc)}</div></div>${ring(p.sc)}</div>
+<p>${esc(p.v)}</p><div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0])}</span>${best ? `<span>ab ${eur(best.h.at(-1)[1])} (${esc(best.name.replace('-Ferienhaus', ''))})</span>` : ''}${p.known ? '<span>waren wir</span>' : ''}</div><span class="go">Steckbrief ansehen →</span></a>`; }).join('');
 }
 
-/* ---------- Fluss im Hero ---------- */
-const rv = $('river'), rs = $('rsvg');
-function drawRiver() {
-  rv.querySelectorAll('a').forEach(a => a.remove());
-  const W = rv.clientWidth, H = rv.clientHeight, top = ranked.slice(0, 5), n = top.length;
-  if (!W) return;
-  const L = Math.max(30, W * .07), R = Math.min(W * .3, L + 150), y0 = 34, step = (H - 80) / (n - 1), lx = R + 44;
-  const pts = []; let d = `M ${L} -40`;
-  for (let i = 0; i < n; i++) { const x = i % 2 ? R : L, y = y0 + i * step, px = i ? pts[i - 1][0] : L, py = i ? pts[i - 1][1] : -40; d += ` C ${px} ${py + (y - py) * .55}, ${x} ${y - (y - py) * .55}, ${x} ${y}`; pts.push([x, y]); }
-  const lp = pts[n - 1]; d += ` C ${lp[0]} ${H - 20}, ${(L + R) / 2} ${H - 10}, ${(L + R) / 2} ${H + 40}`;
-  rs.innerHTML = `<path d="${d}" fill="none" stroke="#08393b" stroke-width="44" stroke-linecap="round" opacity=".5" transform="translate(4 7)"/>
-<path d="${d}" fill="none" stroke="#19b3b8" stroke-width="38" stroke-linecap="round"/>
-<path d="${d}" fill="none" stroke="#7fe3e0" stroke-width="18" stroke-linecap="round" opacity=".55"/>
-<path class="flow" d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 46" stroke-linecap="round" opacity=".85"/>
-${pts.map((q, i) => `<line x1="${q[0] + 22}" y1="${q[1]}" x2="${lx - 8}" y2="${q[1]}" stroke="#7fe3e0" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="${q[0]}" cy="${q[1]}" r="21" fill="#ff6b57" stroke="#fff" stroke-width="4"/><text x="${q[0]}" y="${q[1] + 7}" text-anchor="middle" fill="#fff" style="font:800 19px Rubik,system-ui,sans-serif">${i + 1}</text>`).join('')}`;
-  top.forEach((p, i) => { const a = document.createElement('a'); a.href = '#' + p.id; const y = pts[i][1];
-    a.style.top = (y - 22) + 'px'; a.style.left = lx + 'px'; a.style.width = (W - lx - 4) + 'px';
-    a.innerHTML = `<b>${esc(p.n)}</b><small>Note ${fmt(p.sc)} · ${p.d} Fahrt</small>`; rv.appendChild(a); });
-}
-const ro = new ResizeObserver(() => { if (ranked.length) drawRiver(); }); ro.observe(rv);
+
 
 /* ---------- Direktvergleich ---------- */
 function renderPick() {
@@ -456,6 +454,8 @@ const vegTxt = p => p.veg <= 0 ? 'niemand vegetarisch' : p.veg >= p.pers ? (p.pe
 function renderProfile() {
   const p = cur();
   $('mode').innerHTML = prof.list.map(x => `<button type="button" data-p="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(x.name)}</button>`).join('') + `<button type="button" class="pe" id="pEdit" aria-label="Profil einstellen">Einstellen</button>`;
+  $('sProf').innerHTML = prof.list.map(x => `<button type="button" data-p="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(x.name)}</button>`).join('');
+  $('profBtn').textContent = p.name;
   $('pIntro').textContent = p.intro || '';
   $('pIntro').hidden = !p.intro;
   const f = [`${p.pers} ${p.pers === 1 ? 'Person' : 'Personen'}${p.rooms ? `, ${p.rooms} ${p.rooms === 1 ? 'Schlafzimmer' : 'Schlafzimmer'}` : ''}`, 'ab Leverkusen', TIMES.find(t => t[0] === p.time)[1], vegTxt(p)];
@@ -512,11 +512,36 @@ $('pReset').addEventListener('click', () => {
 });
 renderProfile(); $('cPers').value = Math.min(12, cur().pers);
 $('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });
-const openHash = () => { const c = document.getElementById(location.hash.slice(1)); const dt = c && c.classList.contains('card') && c.querySelector('details'); if (dt) dt.open = true; };
-window.addEventListener('hashchange', openHash);
-const tabs = [...document.querySelectorAll('.tabs a')];
-const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.s === en.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
-['rangliste', 'vergleich', 'parks', 'preise', 'kosten', 'kalender'].forEach(id => io.observe($(id)));
+/* ---------- Ansichten ---------- */
+let view = 'start';
+const VT = { start: '', parks: 'Parks', park: '', vergleich: 'Vergleich', preise: 'Preise', planen: 'Planen' };
+const LEGACY = { rangliste: 'parks', kosten: 'planen/kosten', kalender: 'planen/kalender' };
+function setPlan(k) { document.querySelectorAll('#planSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === k)); document.querySelectorAll('#planen .panel').forEach(x => x.hidden = x.dataset.panel !== k); }
+function route() {
+  let h = location.hash.slice(1) || 'start';
+  if (LEGACY[h]) h = LEGACY[h];
+  if (P.some(p => p.id === h)) h = 'park/' + h;
+  let [v, sub] = h.split('/');
+  if (!VT.hasOwnProperty(v)) v = 'start';
+  const prev = view + (detailId || ''); view = v;
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.dataset.view !== v);
+  document.querySelectorAll('.tabs a').forEach(t => t.classList.toggle('on', t.dataset.v === (v === 'park' ? 'parks' : v)));
+  $('abTitle').textContent = VT[v];
+  if (v === 'park') { if (detailId !== sub) dtab = 'ueberblick'; detailId = sub; renderDetail(); } else detailId = null;
+  if (v === 'planen') setPlan(sub || document.querySelector('#planSeg [aria-selected=true]').dataset.p);
+  if (prev !== view + (detailId || '')) scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('cmpSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#cmpSeg button').forEach(x => x.setAttribute('aria-selected', x === b)); document.querySelectorAll('[data-cpanel]').forEach(x => x.hidden = x.dataset.cpanel !== b.dataset.c); });
+$('planSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) history.replaceState(null, '', '#planen/' + b.dataset.p), setPlan(b.dataset.p); });
+/* Einstellungen */
+const sd = $('sDlg');
+document.addEventListener('click', e => { if (e.target.closest('[data-open=settings]')) { renderProfile(); sd.showModal(); } });
+$('sClose').addEventListener('click', () => sd.close());
+sd.addEventListener('click', e => { if (e.target === sd) sd.close(); });
+$('sProf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.p === prof.active) return; prof.active = b.dataset.p; saveProf(); applyProfile(); });
+$('sEdit').addEventListener('click', () => { sd.close(); openEditor(false); });
+$('sNew').addEventListener('click', () => { sd.close(); openEditor(true); });
 
-renderRank(); calc(); openHash(); loadPrices();
+route(); renderRank(); calc(); loadPrices();
 }

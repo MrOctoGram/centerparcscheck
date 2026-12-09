@@ -13,7 +13,9 @@ Preise sind Schätzungen (Stand Dezember 2026), keine Live-Preise.
 
 ## Modi
 
-Oben im Kopfbereich wählt ihr ein Reiseprofil. Vorhanden sind „Pen-&-Paper-Gruppe“ und „Zu zweit“; über „Einstellen“ lassen sich Profile ändern und neue anlegen. Ein Profil legt fest: Personen, Schlafzimmer, Vegetarier, Reisezeit, maximale Fahrzeit und ob nur Parks mit Wildwasserbahn zählen. Die Gewichtung wird pro Profil gespeichert. Das Profil steuert die Rangliste, den Kostenrechner und die freien Zeiten im Kalender. Profile liegen im Browser (localStorage) und gelten nur auf dem jeweiligen Gerät.
+Die Seite ist wie eine App aufgebaut: unten die Ansichten Start, Parks, Vergleich, Preise und Planen, jeder Park hat eine eigene Detailseite (`#park/<id>`) mit Reitern. Oben rechts öffnen Profil-Knopf und Zahnrad die Einstellungen.
+
+In den Einstellungen wählt ihr ein Reiseprofil. Vorhanden sind „Pen-&-Paper-Gruppe“ und „Zu zweit“; über „Einstellen“ lassen sich Profile ändern und neue anlegen. Ein Profil legt fest: Personen, Schlafzimmer, Vegetarier, Reisezeit, maximale Fahrzeit und ob nur Parks mit Wildwasserbahn zählen. Die Gewichtung wird pro Profil gespeichert. Das Profil steuert die Rangliste, den Kostenrechner und die freien Zeiten im Kalender. Profile liegen im Browser (localStorage) und gelten nur auf dem jeweiligen Gerät.
 
 ## Täglicher Preis-Check
 
