@@ -353,9 +353,15 @@ new ResizeObserver(() => drawSlide3()).observe($('top3'));
 
 
 /* ---------- Direktvergleich ---------- */
+let pickQ = '', pickAll = false;
 function renderPick() {
   if (!Array.isArray(sel) || !sel.length) sel = ranked.slice(0, 3).map(p => p.id);
-  $('pick').innerHTML = ranked.map(p => { const on = sel.includes(p.id); return `<button type="button" data-id="${p.id}" aria-pressed="${on}" ${!on && sel.length >= 3 ? 'disabled' : ''}>${esc(p.n)}</button>`; }).join('');
+  const q = pickQ.trim().toLowerCase();
+  const list = q ? ranked.filter(p => (p.n + ' ' + p.loc).toLowerCase().includes(q)) : ranked.filter((p, i) => pickAll || i < 10 || sel.includes(p.id));
+  const btn = p => { const on = sel.includes(p.id); return `<button type="button" data-id="${p.id}" aria-pressed="${on}" ${!on && sel.length >= 3 ? 'disabled' : ''}>${on ? '✓ ' : ''}${esc(p.n)}</button>`; };
+  $('pick').innerHTML = (list.length ? list.map(btn).join('') : '<span class="note">Kein Park gefunden.</span>')
+    + (!q && ranked.length > 10 ? `<button type="button" class="more" data-more="1">${pickAll ? 'Nur Top 10 zeigen' : `Alle ${ranked.length} zeigen`}</button>` : '');
+  $('pickInfo').textContent = `${sel.length} von 3 gewählt` + (sel.length >= 3 ? ' – zum Tauschen erst einen abwählen.' : '');
 }
 function renderCmp() {
   const ps = sel.map(id => ranked.find(p => p.id === id)).filter(Boolean);
@@ -385,6 +391,7 @@ function renderCmp() {
 }
 $('pick').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.more) { pickAll = !pickAll; renderPick(); return; }
   const id = b.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id].slice(0, 3);
   store.set('cpsel', sel); renderPick(); renderCmp();
 });
@@ -548,6 +555,7 @@ $('pReset').addEventListener('click', () => {
 });
 renderProfile(); $('cPers').value = Math.min(12, cur().pers);
 $('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });
+$('pickQ').addEventListener('input', e => { pickQ = e.target.value; renderPick(); });
 /* ---------- Ansichten ---------- */
 let view = 'start';
 const VT = { start: '', parks: 'Parks', park: '', vergleich: 'Vergleich', preise: 'Preise', planen: 'Planen' };

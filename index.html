@@ -143,6 +143,17 @@ section.view{padding:0}
 .svk i{display:inline-block;width:14px;height:6px;border-radius:3px;margin-right:5px;vertical-align:1px}.svk i.tun{background:#0b2f30;box-shadow:0 0 0 1px var(--mut)}.svk i.ref{background:var(--raft)}
 .ring circle:last-of-type{transition:stroke-dasharray .6s ease}
 @media (prefers-reduced-motion: reduce){.flow{animation:none!important}.ring circle:last-of-type{transition:none}}
+.pickbar{display:grid;gap:6px;margin:0 0 10px;max-width:420px}
+.pickbar input{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:8px 14px;font-size:16px}
+.pick .more{border-style:dashed;color:var(--riv);background:transparent}
+@media(max-width:600px){
+.view .hero{padding:14px 0 30px}
+.view .hero h1{font-size:30px;max-width:none}
+.view .hero p{font-size:15.5px;margin-top:8px}
+.view .hero .facts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding-bottom:2px}
+.view .hero .facts span{flex:none;font-size:13.5px;padding:4px 10px}
+.view .startbody .sh{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -248,7 +259,8 @@ section.view{padding:0}
 <div class="seg2" id="cmpSeg" role="tablist" aria-label="Vergleich"><button type="button" role="tab" data-c="parks" aria-selected="true">Parks nebeneinander</button><button type="button" role="tab" data-c="slides" aria-selected="false">Rutschen-Check</button></div>
 <div class="panel" data-cpanel="parks">
 <h2>Direktvergleich</h2>
-<p class="lead">Bis zu drei Parks auswählen und nebeneinander sehen. Grün markiert den besten Wert in jeder Zeile.</p>
+<p class="lead">Bis zu drei Parks wählen. Grün markiert den besten Wert je Zeile.</p>
+<div class="pickbar"><input type="search" id="pickQ" placeholder="Park suchen, z. B. Eifel" aria-label="Park für den Vergleich suchen" autocomplete="off"><span class="note" id="pickInfo" aria-live="polite"></span></div>
 <div class="pick" id="pick" role="group" aria-label="Parks für den Vergleich"></div>
 <div class="cmp" id="cmp"></div>
 </div>
