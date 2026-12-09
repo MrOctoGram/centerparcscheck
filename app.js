@@ -94,6 +94,57 @@ function gallery(p) {
   if (!p.img || !p.img.length) return `<div class="pic">${scene(p)}${rk}<span class="noph">Keine freien Fotos gefunden – Bilder auf der Parkseite</span></div>`;
   return `<div class="gal"><div class="strip" tabindex="0" aria-label="Fotos ${esc(p.n)}">${p.img.map((m, i) => `<figure><img src="${img(m[0], 900)}" srcset="${img(m[0], 640)} 640w, ${img(m[0], 1200)} 1200w" sizes="(min-width:900px) 420px, 92vw" alt="${esc(p.n)}, Foto ${i + 1}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption><a href="${fp(m[0])}" target="_blank" rel="noopener">${m[1] ? esc(m[1]) : 'Wikimedia Commons'}, ${esc(m[2])}</a></figcaption></figure>`).join('')}</div>${rk}${p.img.length > 1 ? `<span class="cnt">${p.img.length} Fotos – wischen</span>` : ''}</div>${p.imgNote ? `<p class="note" style="padding:0 16px">${esc(p.imgNote)}</p>` : ''}`;
 }
+
+const TEMPO = t => t == null ? 'unbekannt' : ({0:'–',1:'gemütlich',2:'flott',2.5:'flott bis schnell',3:'schnell'})[t];
+const FIT = ['passt nicht','eher nicht','ganz gut','passt gut'];
+const fitDots = f => `<span class="fit f${f}" title="${FIT[f]}">${[0,1,2].map(i => `<i class="${i < f ? 'on' : ''}"></i>`).join('')}</span>`;
+function slideBox(p) {
+  const s = p.slide;
+  return `<dl class="sl8"><dt>Länge</dt><dd>${s.len === 0 ? 'keine Wildwasserbahn' : s.len ? s.len + ' m' : 'unbekannt'}</dd><dt>Verlauf</dt><dd>${esc(s.lauf)}</dd><dt>Tunnel</dt><dd>${esc(s.tunnel)}</dd><dt>Tempo</dt><dd>${TEMPO(s.tempo)}</dd><dt>Passt zu uns</dt><dd>${fitDots(s.fit)} ${FIT[s.fit]}</dd><dt>Außerdem</dt><dd>${esc(s.also)}</dd></dl><p class="note">${esc(s.txt)}</p>`;
+}
+function actBox(p) {
+  const a = p.acts;
+  return `<ul class="acts8">${a.act.map(x => `<li class="${x[1] ? 'rain' : ''}">${esc(x[0])}${x[1] ? '<small>auch bei Regen</small>' : ''}</li>`).join('')}</ul>
+<p class="note">Überall: Aqua Mundo, Minigolf, Fahrradverleih${a.n ? `; insgesamt ${a.n} Aktivitäten laut Center Parcs` : ''}.</p>
+<p style="margin-top:8px"><b>In der Nähe:</b> ${a.near.map(esc).join(', ')}</p>
+<p style="margin-top:6px"><a href="${p.url}/aktivitaten" target="_blank" rel="noopener">Alle Aktivitäten auf der Parkseite</a></p>`;
+}
+function renderSlides() {
+  const ps = P.slice().sort((a, b) => b.slide.fit - a.slide.fit || (b.slide.len || 0) - (a.slide.len || 0));
+  $('slides').innerHTML = `<div class="sltab"><div class="h"><span>Park</span><span>Länge</span><span>Tempo</span><span>Passt</span></div>${ps.map(p => `<a href="#${p.id}" class="r"><span><b>${esc(p.n)}</b>${p.known ? '<em>waren wir</em>' : ''}<small>${esc(p.slide.txt)}</small></span><span>${p.slide.len === 0 ? '–' : p.slide.len ? p.slide.len + ' m' : '?'}</span><span>${TEMPO(p.slide.tempo)}</span><span>${fitDots(p.slide.fit)}</span></a>`).join('')}</div>`;
+}
+
+/* ---------- Wetter (Open-Meteo, Mittel 2021–2025) ---------- */
+const MON = [[3,'März'],[4,'April'],[5,'Mai'],[6,'Juni'],[9,'Sept.'],[10,'Okt.'],[11,'Nov.']];
+let wxMonth = store.get('cpwxm', 5), wxData = store.get('cpwx1', null);
+function wxCompute(arr) {
+  const out = {};
+  arr.forEach((loc, i) => {
+    const d = loc.daily, acc = {};
+    d.time.forEach((t, j) => { const m = +t.slice(5, 7), y = t.slice(0, 4); const a = acc[m] || (acc[m] = { tx: 0, tn: 0, n: 0, rain: 0, years: new Set() });
+      if (d.temperature_2m_max[j] == null) return; a.tx += d.temperature_2m_max[j]; a.tn += d.temperature_2m_min[j]; a.n++; if (d.precipitation_sum[j] >= 1) a.rain++; a.years.add(y); });
+    out[P[i].id] = Object.fromEntries(Object.entries(acc).map(([m, a]) => [m, [+(a.tx / a.n).toFixed(1), +(a.tn / a.n).toFixed(1), Math.round(a.rain / a.years.size)]]));
+  });
+  return out;
+}
+function renderWx() {
+  $('wxm').innerHTML = MON.map(([m, l]) => `<button type="button" data-m="${m}" aria-pressed="${m === wxMonth}">${l}</button>`).join('');
+  const box = $('wx');
+  if (!wxData) { box.innerHTML = '<p class="note">Wetterdaten werden geladen …</p>'; return; }
+  const ps = P.slice().sort((a, b) => wxData[b.id][wxMonth][0] - wxData[a.id][wxMonth][0]);
+  const max = Math.max(...ps.map(p => wxData[p.id][wxMonth][0]));
+  box.innerHTML = `<div class="wxt"><div class="h"><span>Park</span><span>Tag</span><span>Nacht</span><span>Regentage</span></div>${ps.map(p => { const [tx, tn, r] = wxData[p.id][wxMonth];
+    return `<div class="r"><span><b>${esc(p.n)}</b><i class="bar" style="width:${Math.max(8, tx / max * 100)}%"></i></span><span>${String(tx).replace('.', ',')}°</span><span>${String(tn).replace('.', ',')}°</span><span>${r}</span></div>`; }).join('')}</div>`;
+}
+function loadWx() {
+  if (wxData && wxData[P[0].id]) return renderWx();
+  renderWx();
+  const q = `latitude=${P.map(p => p.geo[0]).join(',')}&longitude=${P.map(p => p.geo[1]).join(',')}`;
+  fetch(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FBerlin`)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => { wxData = wxCompute(Array.isArray(j) ? j : [j]); store.set('cpwx1', wxData); renderWx(); })
+    .catch(() => { $('wx').innerHTML = '<p class="note">Die Wetterdaten konnten gerade nicht geladen werden. Beim nächsten Öffnen mit Internet klappt es wieder.</p>'; });
+}
 function card(p) {
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`Center Parcs ${p.n} Wildwasserbahn`);
   const veg = p.food.filter(f => f[2] === 'v').length;
@@ -104,7 +155,8 @@ ${gallery(p)}
 <div class="kp"><span>${p.d} Fahrt</span>${p.houses ? `<span>${esc(p.houses)}</span>` : ''}<span>Supermarkt ${p.sm[0][2] < 1.5 ? 'um die Ecke' : `ab ${km(p.sm[0][2])}`}</span><span>Wildwasser ${st(p.s[0])}</span><span>${p.food.length} Restaurants${veg ? `, ${veg} mit Veggie` : ''}</span>${p.g !== '–' ? `<span>Gäste ${p.g}</span>` : ''}</div>
 <div class="acts"><a class="btn fill" href="${p.url}" target="_blank" rel="noopener">Ansehen und buchen</a>${p.vid ? `<a class="btn" href="${p.vid}" target="_blank" rel="noopener">Video vom Bad</a>` : ''}<a class="btn" href="${yt}" target="_blank" rel="noopener">Bahn auf YouTube</a></div>
 <details><summary>Steckbrief</summary><div class="bd">
-<div><h4>Wildwasserbahn</h4><p>${esc(p.ww)}</p></div>
+<div><h4>Rutschen-Steckbrief</h4>${slideBox(p)}</div>
+<div><h4>Aktivitäten</h4>${actBox(p)}</div>
 <div><h4>Häuser für 6</h4><p>${esc(p.h)}</p></div>
 <div class="crit">${K.map((k, i) => `<span>${k}</span><span class="stars">${st(p.s[i])}</span>`).join('')}</div>
 <div class="pc"><div class="p"><h4>Pro</h4><ul>${p.p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="c"><h4>Contra</h4><ul>${p.cn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
@@ -217,6 +269,21 @@ $('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { 
 $('feast').textContent = 'Als belegt gezählt: Karneval (6.–10.2.), die Wochenenden um Himmelfahrt (6.5.), Pfingsten (16./17.5.) und Fronleichnam (27.5.) sowie der 3. Oktober. Weihnachten 2027 in Flandern ist voraussichtlich ab 27.12. NRW hat zusätzlich bewegliche Ferientage, die jede Schule selbst festlegt.';
 
 /* ---------- Bedienung ---------- */
+renderSlides();
+$('wxm').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; wxMonth = +b.dataset.m; store.set('cpwxm', wxMonth); renderWx(); });
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); loadWx(); } }, { rootMargin: '400px' }).observe($('wx'));
+
+/* ---------- App (PWA) ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
+let deferred = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (!standalone) {
+  $('app').hidden = false;
+  if (ios) $('appTxt').textContent = 'Auf dem iPhone in Safari auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.';
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('appBtn').hidden = false; });
+  $('appBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('appBtn').hidden = true; });
+}
 $('sl').addEventListener('input', e => { const i = +e.target.id.slice(1); w[i] = +e.target.value; store.set('cpw', w); renderRank(); });
 $('rst').addEventListener('click', () => { w = DEF.slice(); K.forEach((k, i) => $('w' + i).value = w[i]); store.set('cpw', w); renderRank(); });
 $('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });

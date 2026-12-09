@@ -189,3 +189,40 @@ const EXTRA = {
   smNote:'Ein Markant liegt im Ort Tossens an derselben Straße wie der Park.',img:[]}
 };
 window.PARKS.forEach(p => { Object.assign(p, EXTRA[p.id]); p.s = [...p.s, p.smS]; });
+
+// ---------- Rutschen-Steckbrief und Aktivitäten ----------
+// slide: len = Meter (null = unbekannt), lauf = Verlauf, tunnel, tempo 0–3 (0 = keine Wildwasserbahn), fit 0–3 = passt zu „lang, kurvig, Tunnel, nicht steil“
+// act: [Aktivität im Park, true = auch bei Regen], near: Ausflugsziele laut Parkseite
+const SLIDE = {
+ kempervennen:{len:120,lauf:'drinnen und draußen',tunnel:'Höhlen-Abschnitte',tempo:2,fit:3,also:'Aqua Loop (Looping), Aqua Racer',txt:'Lang, kurvig und mit Höhlen – kommt eurem Wunsch nahe, ohne steil zu sein.'},
+ meerdal:{len:null,lauf:'draußen',tunnel:'nein',tempo:1,fit:1,also:'103 m lange Röhre vom Dach',txt:'Gemütliche Stromschnellen zwischen Palmen; die Röhre ist das eigentliche Highlight.'},
+ portzelande:{len:125,lauf:'teils draußen',tunnel:'Turbo Tunnel extra',tempo:2,fit:3,also:'Turbo Tunnel: Reifenrutsche durch langen, kurvigen, dunklen Tunnel',txt:'Der Turbo Tunnel ist dem langen, geschwungenen Tunnel am nächsten – allerdings eher flott.'},
+ vossemeren:{len:null,lauf:'draußen',tunnel:'nein',tempo:2,fit:1,also:'Monkey Splash (Trichter, 15 m), Duo Racer, Flowrider',txt:'Wildwasserbahn eher Nebensache; die anderen Rutschen sind die Stars.'},
+ zandvoort:{len:116,lauf:'neu gebaut',tunnel:'unbekannt',tempo:2,fit:2,also:'zweite, ältere Wildwasserbahn',txt:'Neu, mit Luftblasen, Düsen und Wasserfällen – flott, aber nicht als steil beschrieben.'},
+ huttenheugte:{len:null,lauf:'draußen, durch Wasserfall rein',tunnel:'nein',tempo:3,fit:1,also:'Rafting auf der Bahn möglich',txt:'Als „razendsnel“ beschrieben – eher Richtung Het Heijderbos.'},
+ bostalsee:{len:null,lauf:'unbekannt',tunnel:'unbekannt',tempo:null,fit:1,also:'Aqua Racer, Familienrutsche',txt:'Kaum Infos zur Bahn; vor der Buchung Video anschauen.'},
+ allgaeu:{len:165,lauf:'drinnen und draußen',tunnel:'nicht bekannt',tempo:2.5,fit:2,also:'15 Rutschen, Kletterwand',txt:'Die längste bei Center Parcs. Man ist lange unterwegs, aber es geht flott zur Sache.'},
+ eifel:{len:0,lauf:'–',tunnel:'–',tempo:0,fit:0,also:'Aqua Racer',txt:'Keine Wildwasserbahn.'},
+ hochsauerland:{len:0,lauf:'–',tunnel:'–',tempo:0,fit:0,also:'Strömungskanal „Wilde Welle“, Röhre „Sauerland Splash“ mit Lichtshow',txt:'Keine echte Wildwasserbahn, nur ein Strömungskanal.'},
+ eemhof:{len:null,lauf:'draußen, endet drinnen',tunnel:'nein',tempo:2,fit:2,also:'Turbo Twister (154 m), Duo Racer, Flowrider',txt:'Kennt ihr schon: guter Maßstab für „flott, aber okay“.'},
+ heijderbos:{len:145,lauf:'draußen',tunnel:'nein',tempo:3,fit:0,also:'Duo Racer',txt:'Kennt ihr: die schnellste der Niederlande, euch zu steil.'},
+ bispingen:{len:null,lauf:'draußen',tunnel:'nein',tempo:2.5,fit:1,also:'drei große Rutschen',txt:'Kennt ihr: Bodenwellen und Kurven, eher schnell.'},
+ nordsee:{len:null,lauf:'drinnen',tunnel:'nein',tempo:2,fit:0,also:'zwei Rutschen über mehrere Etagen',txt:'Kennt ihr: nicht der Rede wert.'}
+};
+const ACT = {
+ kempervennen:{n:92,act:[['Indoor-Skipiste mit echtem Schnee',1],['Action Factory: Ninja- und Battle-Parcours',1],['Wasserski und Wakeboard',0],['Tauchen im See',0]],near:['Eindhoven']},
+ meerdal:{n:79,act:[['Ponyreiten',0],['Erlebnisbauernhof',0],['Hundestrand am See',0]],near:['Mind Mystery (Escape Room)','Toverland','Zoo Overloon','Venlo']},
+ portzelande:{n:109,act:[['Kitesurfen',0],['Segeln',0],['Tauchen',0],['Bodyboarding',0],['Action Factory',1]],near:['Strand Brouwersdam','Deltapark Neeltje Jans','Zierikzee','Bootstour Grevelingenmeer']},
+ vossemeren:{n:120,act:[['Discovery Bay: Indoor-Piratenwelt',1],['Wasserski und Flyboarding',0],['Outdoor Activity Center',0],['Naturpfad (2,5 km)',0]],near:['Lommel Sahara','Freilichtmuseum Bokrijk','Safaripark Beekse Bergen','Plopsa Indoor Hasselt']},
+ zandvoort:{n:66,act:[['Action Factory: Bowling, Kletterparadies, Spielhalle',1]],near:['Strand und Dünen','Circuit Zandvoort','Haarlem','Amsterdam','Keukenhof (Frühling)']},
+ huttenheugte:{n:86,act:[['Erlebnisbauernhof',0],['Hünengräber',0]],near:['Plopsa Indoor Coevorden','Wildlands Emmen','Freizeitpark Slagharen','Hunebedcentrum']},
+ bostalsee:{n:88,act:[['Windsurfen',0],['Draisinentour',0]],near:['Baumwipfelpfad Saarschleife','Trier','Völklinger Hütte','Sternwarte Peterberg']},
+ allgaeu:{n:null,act:[['Deep Nature Spa',1],['Doppel-Seilrutsche',0],['Familien-Rafting auf der Iller',0]],near:['Skywalk Allgäu','Ravensburger Spieleland','Neuschwanstein','Bodensee']},
+ eifel:{n:null,act:[['BALUBA Allwetter-Spielwelt',1],['Abenteuer-Minigolf',0],['Wandern',0]],near:['Burg Eltz','Cochem','Nürburgring','Maare','Phantasialand']},
+ hochsauerland:{n:null,act:[['Action Factory',1],['AVENTURA 2.0 Allwetter-Spielwelt',1],['Deep Nature Spa',1],['Mountainbiken',0],['Skifahren (Winter)',0]],near:['Winterberg','Willingen','Fort Fun','Edersee']},
+ eemhof:{n:null,act:[['Action Factory mit Kletterparadies',1],['Wakeboarden und Windsurfen',0],['Boot fahren auf dem Eemmeer',0]],near:['Walibi Holland','Aviodrome','Amsterdam','Spakenburg']},
+ heijderbos:{n:null,act:[['Bowling in der Old Barn',1],['Jungle Dome',1],['Action Factory',1],['Kletterwald',0]],near:['Mind Mystery (Escape Room)','Toverland','Nijmegen']},
+ bispingen:{n:null,act:[['BALUBA Allwetter-Spielwelt',1],['Wellness-Center',1],['Outdoor Activity Center',0]],near:['Snow Dome Bispingen','Heide-Park','Lüneburg','Hamburg']},
+ nordsee:{n:null,act:[['Geführte Wattwanderung',0]],near:['Klimahaus Bremerhaven','Marinemuseum Wilhelmshaven','Jaderpark']}
+};
+window.PARKS.forEach(p => { p.slide = SLIDE[p.id]; p.acts = ACT[p.id]; });

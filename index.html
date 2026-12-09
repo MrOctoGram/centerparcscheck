@@ -6,6 +6,10 @@
 <title>Unser nächster Center Parcs</title>
 <meta name="description" content="14 Center Parcs im Vergleich: Wildwasserbahn, Häuser für 6, Restaurants, Kosten und Ferienkalender 2027 – für unsere Pen-&-Paper-Gruppe.">
 <meta name="theme-color" content="#0b4d4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="CP Check">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4d4f'/%3E%3Cpath d='M14 12c22 6 22 14 8 20s-14 14 28 20' fill='none' stroke='%237fe3e0' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -142,6 +146,9 @@ a{color:inherit}
 <p class="lead">Bis zu drei Parks auswählen und nebeneinander sehen. Grün markiert den besten Wert in jeder Zeile.</p>
 <div class="pick" id="pick" role="group" aria-label="Parks für den Vergleich"></div>
 <div class="cmp" id="cmp"></div>
+<h3 style="font-size:24px;margin-top:32px">Rutschen-Check</h3>
+<p class="lead">Wie nah kommt jede Wildwasserbahn an „ganz lang, wild geschwungen, im Tunnel – aber nicht so steil wie in Het Heijderbos“? Tippen öffnet den Steckbrief.</p>
+<div id="slides"></div>
 </div></section>
 
 <style>
@@ -175,6 +182,29 @@ a{color:inherit}
 .pc ul{margin:4px 0 0;padding-left:18px}
 .pc .p h4{color:var(--pine)}
 .pc .c h4{color:var(--raft)}
+.sl8{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:15px}
+.sl8 dt{color:var(--mut)}.sl8 dd{margin:0}
+.fit{display:inline-flex;gap:3px;vertical-align:middle}
+.fit i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.fit i.on{background:var(--raft)}
+.acts8{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.acts8 li{padding:5px 11px;border-radius:12px;background:var(--line);font-size:14px;line-height:1.3}
+.acts8 li.rain{background:color-mix(in srgb,var(--riv) 22%,transparent)}
+.acts8 small{display:block;font-size:11px;color:var(--mut)}
+.sltab,.wxt{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.sltab .h,.sltab .r,.wxt .h,.wxt .r{display:grid;grid-template-columns:1fr 56px 74px 46px;gap:10px;padding:10px 14px;align-items:center}
+.wxt .h,.wxt .r{grid-template-columns:1fr 52px 52px 70px}
+.sltab .h,.wxt .h{font-size:12px;font-weight:700;color:var(--mut);background:color-mix(in srgb,var(--line) 50%,transparent)}
+.sltab .r{color:inherit;text-decoration:none;border-top:1px solid var(--line);font-size:14px}
+.sltab .r:hover{background:color-mix(in srgb,var(--riv) 8%,transparent)}
+.sltab .r b{display:block;font-size:15px}.sltab .r em{font-style:normal;font-size:11px;font-weight:700;color:var(--raft)}
+.sltab .r small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.wxt .r{border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+.wxt .r b{display:block;font-size:14px}
+.wxt .bar{display:block;height:6px;border-radius:3px;margin-top:5px;background:linear-gradient(90deg,var(--riv),var(--raft))}
+#wxm{margin:4px 0 12px}
+.app{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--riv) 14%,transparent);margin-bottom:22px}
+.app h3{font-size:18px;color:var(--ink);margin:0 0 4px}.app p{margin:0}
 .gal{position:relative;background:#0d5f61}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:16/9}
 .strip::-webkit-scrollbar{display:none}
@@ -281,6 +311,11 @@ a{color:inherit}
 <h3 style="font-size:24px;margin-top:28px">Freie Fenster ab einer Woche</h3>
 <div class="wins" id="wins"></div>
 <p class="feast" id="feast"></p>
+<h3 style="font-size:24px;margin-top:28px">Wetter in der Nebensaison</h3>
+<p class="lead">Durchschnitt der Jahre 2021–2025: Höchstwert am Tag, Tiefstwert in der Nacht und Tage mit mindestens 1 mm Regen pro Monat.</p>
+<div class="chips" id="wxm" role="group" aria-label="Monat"></div>
+<div id="wx"></div>
+<p class="note" style="font-size:13px;color:var(--mut);margin-top:8px">Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0), Modell-Reanalyse am Parkstandort.</p>
 <div class="tips">
 <div>
 <h3>So buchen wir clever</h3>
@@ -313,6 +348,7 @@ footer code{font-size:13px}
 @media(min-width:880px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:600px}}
 </style>
 <footer><div class="in">
+<div class="app" id="app" hidden><div><h3>Als App aufs Handy</h3><p id="appTxt">Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen. Danach funktioniert die Seite auch offline.</p></div><button type="button" class="btn fill" id="appBtn" hidden>Installieren</button></div>
 <h3 style="font-size:20px;color:var(--ink)">Quellen</h3>
 <p>Sterne und Noten sind unsere eigene Einschätzung, keine offiziellen Bewertungen. Fahrzeiten ohne Stau geschätzt. Gästenoten von Parkvakanties.nl (1–10): Dort liegen alle Center Parcs nur zwischen 5,4 und 6,1. Restaurants laut den Parkseiten von Center Parcs (Stand Herbst 2026), die Auswahl ändert sich laufend. Stand: Dezember 2026.</p>
 <ul>
@@ -325,7 +361,7 @@ footer code{font-size:13px}
 <li><a href="https://www.schulministerium.nrw/ferienordnung-fuer-nordrhein-westfalen-fuer-die-schuljahre-bis-202930">Schulministerium NRW</a>, <a href="https://www.rijksoverheid.nl/onderwerpen/schoolvakanties/overzicht-schoolvakanties-per-schooljaar/overzicht-schoolvakanties-2026-2027">Rijksoverheid</a>, <a href="https://www.vlaanderen.be/onderwijs-en-vorming/wat-mag-en-moet-op-school/schoolvakanties-vrije-dagen-en-afwezigheden/schoolvakanties">Vlaanderen.be</a> – Schulferien</li>
 <li>happycow.net, touristik-aktuell.de, mydealz.de, urlaubspiraten.de, tui.nl</li>
 </ul>
-<p>Die Bilder sind Illustrationen, keine Fotos. Eigene Fotos: <code>img/&lt;park-id&gt;.jpg</code> ins Repo legen, z. B. <code>img/kempervennen.jpg</code>.</p>
+<p>Rutschen-Steckbrief und Aktivitäten: Parkseiten von Center Parcs, parkvakanties.nl, reischeck.nl, ANWB. Wetter: Open-Meteo.com (CC BY 4.0).</p>
 </div></footer>
 
 <nav class="tabs" aria-label="Abschnitte">
