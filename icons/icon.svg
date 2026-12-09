@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88"><clipPath id="c"><rect width="88" height="88" rx="20"/></clipPath><g clip-path="url(#c)"><rect width="88" height="88" fill="#0b4d4f"/><polygon points="64,14 78,40 50,40" fill="#4f9e86"/><polygon points="64,28 82,58 46,58" fill="#2f7f6f"/><polygon points="64,44 86,76 42,76" fill="#1f5b3a"/><rect x="61" y="76" width="6" height="12" fill="#5a3d26"/>
+<path d="M-4 30 C30 30 52 42 44 56 S20 76 92 84" fill="none" stroke="#073536" stroke-width="12" stroke-linecap="round" transform="translate(1 2)"/>
+<path d="M-4 30 C30 30 52 42 44 56 S20 76 92 84" fill="none" stroke="#19b3b8" stroke-width="10" stroke-linecap="round"/>
+<path d="M-4 30 C30 30 52 42 44 56 S20 76 92 84" fill="none" stroke="#7fe3e0" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
+<path d="M-4 30 C30 30 52 42 44 56 S20 76 92 84" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="5 8" stroke-linecap="round"/>
+<polygon points="24,14 37,38 11,38" fill="#2f7f6f"/><polygon points="24,26 40,52 8,52" fill="#1f5b3a"/><rect x="21.5" y="52" width="5" height="9" fill="#5a3d26"/>
+<circle cx="44" cy="56" r="7" fill="#ff6b57" stroke="#ffffff" stroke-width="2.5"/>
+<g transform="translate(20 75) rotate(-10)"><rect x="-15" y="-7.5" width="30" height="15" rx="4" fill="#ffffff" stroke="#ff6b57" stroke-width="1.6"/><text x="0" y="4" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="10.5" fill="#ff6b57">1000</text></g>
+</g></svg>
