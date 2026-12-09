@@ -1,8 +1,8 @@
 {
 const P = window.PARKS, HOL = window.HOLIDAYS, FEAST = window.FEAST;
-const K = ['Wildwasserbahn','Aqua Mundo','Zustand Häuser','Besondere Häuser','Entfernung','Preis','Veggie-Essen'];
-const COL = ['#19b3b8','#0b4d4f','#2f7f6f','#4f9e86','#7dbfa6','#a8d8c4','#cfeadd'];
-const DEF = [6,3,3,2,3,2,1];
+const K = ['Wildwasserbahn','Aqua Mundo','Zustand Häuser','Besondere Häuser','Entfernung','Preis','Veggie-Essen','Supermarkt'];
+const COL = ['#19b3b8','#0b4d4f','#2f7f6f','#4f9e86','#7dbfa6','#a8d8c4','#cfeadd','#ffb3a7'];
+const DEF = [6,3,3,2,3,2,1,1];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st = n => n == null ? 'k. A.' : '★'.repeat(n) + '☆'.repeat(5 - n);
@@ -12,7 +12,7 @@ const eur = x => Math.round(x).toLocaleString('de-DE') + ' €';
 const mins = d => { const [h, m] = d.replace(' h', '').split(':').map(Number); return h * 60 + m; };
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-let w = store.get('cpw', DEF.slice()); if (!Array.isArray(w) || w.length !== 7) w = DEF.slice();
+let w = store.get('cpw', DEF.slice()); if (!Array.isArray(w) || w.length !== K.length) w = DEF.slice();
 let filter = 'all', ranked = [];
 let sel = store.get('cpsel', null);
 
@@ -78,14 +78,30 @@ function renderRank() {
   drawRiver(); renderPick(); renderCmp();
 }
 
+
+const km = v => v === 0 ? 'direkt am Park' : `${String(v).replace('.', ',')} km`;
+const fp = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_'));
+const img = (f, wd) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')) + '?width=' + wd;
+function sizeTxt(p) {
+  const n = parseInt((p.houses || '').replace(/\D+/, ' ').trim()) || 0;
+  if (!p.houses) return 'Eine genaue Häuserzahl nennt Center Parcs nicht; auf dem Parkplan sieht man, wie weit die Cottages vom Zentrum entfernt liegen.';
+  if (n >= 650) return 'Einer der großen Parks: vom Randcottage ins Zentrum sind es oft 15–20 Minuten zu Fuß, ein Fahrrad lohnt sich.';
+  if (n >= 450) return 'Mittelgroß: die meisten Wege ins Zentrum gehen gut zu Fuß, Fahrräder sind trotzdem bequem.';
+  return 'Eher kompakt: kurze Wege, fast alles ist zu Fuß erreichbar.';
+}
+function gallery(p) {
+  const rk = `<span class="rk">${p.r}</span>`;
+  if (!p.img || !p.img.length) return `<div class="pic">${scene(p)}${rk}<span class="noph">Keine freien Fotos gefunden – Bilder auf der Parkseite</span></div>`;
+  return `<div class="gal"><div class="strip" tabindex="0" aria-label="Fotos ${esc(p.n)}">${p.img.map((m, i) => `<figure><img src="${img(m[0], 900)}" srcset="${img(m[0], 640)} 640w, ${img(m[0], 1200)} 1200w" sizes="(min-width:900px) 420px, 92vw" alt="${esc(p.n)}, Foto ${i + 1}" loading="lazy" onerror="this.closest('figure').remove()"><figcaption><a href="${fp(m[0])}" target="_blank" rel="noopener">${m[1] ? esc(m[1]) : 'Wikimedia Commons'}, ${esc(m[2])}</a></figcaption></figure>`).join('')}</div>${rk}${p.img.length > 1 ? `<span class="cnt">${p.img.length} Fotos – wischen</span>` : ''}</div>${p.imgNote ? `<p class="note" style="padding:0 16px">${esc(p.imgNote)}</p>` : ''}`;
+}
 function card(p) {
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`Center Parcs ${p.n} Wildwasserbahn`);
   const veg = p.food.filter(f => f[2] === 'v').length;
   return `<article class="card${p.known ? ' known' : ''}" id="${p.id}">
-<div class="pic">${scene(p)}<img src="img/${p.id}.jpg" onerror="this.remove()" alt="${esc(p.n)}" loading="lazy"><span class="rk">${p.r}</span></div>
+${gallery(p)}
 <div class="ch"><div><h3>${esc(p.n)}</h3><div class="loc">${esc(p.loc)} (${p.c})${p.known ? '<span class="tag">waren wir</span>' : ''}</div></div>${ring(p.sc)}</div>
 <div class="vd">${esc(p.v)}</div>${p.o ? `<div class="ours">${esc(p.o)}</div>` : ''}
-<div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0])}</span><span>${p.food.length} Restaurants${veg ? `, ${veg} mit Veggie` : ''}</span>${p.g !== '–' ? `<span>Gäste ${p.g}</span>` : ''}</div>
+<div class="kp"><span>${p.d} Fahrt</span>${p.houses ? `<span>${esc(p.houses)}</span>` : ''}<span>Supermarkt ${p.sm[0][2] < 1.5 ? 'um die Ecke' : `ab ${km(p.sm[0][2])}`}</span><span>Wildwasser ${st(p.s[0])}</span><span>${p.food.length} Restaurants${veg ? `, ${veg} mit Veggie` : ''}</span>${p.g !== '–' ? `<span>Gäste ${p.g}</span>` : ''}</div>
 <div class="acts"><a class="btn fill" href="${p.url}" target="_blank" rel="noopener">Ansehen und buchen</a>${p.vid ? `<a class="btn" href="${p.vid}" target="_blank" rel="noopener">Video vom Bad</a>` : ''}<a class="btn" href="${yt}" target="_blank" rel="noopener">Bahn auf YouTube</a></div>
 <details><summary>Steckbrief</summary><div class="bd">
 <div><h4>Wildwasserbahn</h4><p>${esc(p.ww)}</p></div>
@@ -96,6 +112,9 @@ function card(p) {
 <div class="fk"><span><i class="dot v"></i>Veggie ausdrücklich</span><span><i class="dot p"></i>Pizza und Pasta</span><span><i class="dot m"></i>Für Fleischfans</span></div>
 ${p.foodNote ? `<p style="font-size:14px;color:var(--mut);margin-top:6px">${esc(p.foodNote)}</p>` : ''}
 <p style="margin-top:8px"><a href="${p.url}/essen-geschafte" target="_blank" rel="noopener">Speisekarten auf der Parkseite</a></p></div>
+<div><h4>Supermärkte in der Nähe</h4><ul class="sm">${p.sm.map(m => `<li><b>${esc(m[0])}</b><span>${esc(m[1])}</span><span class="km">${km(m[2])}</span></li>`).join('')}</ul>
+<p class="note">${esc(p.smNote)} Der Parkshop ist praktisch für Kleinigkeiten, aber spürbar teurer. Entfernungen sind Luftlinie, die Fahrstrecke ist etwas länger.</p></div>
+<div><h4>Größe und Parkplan</h4><p>${p.houses ? esc(p.houses) + '. ' : ''}${sizeTxt(p)}</p><p style="margin-top:8px"><a href="${p.url}/anreise" target="_blank" rel="noopener">Parkplan (PDF) auf der Anreise-Seite</a> · <a href="https://www.openstreetmap.org/#map=15/${p.geo[0]}/${p.geo[1]}" target="_blank" rel="noopener">Umgebung auf OpenStreetMap</a></p></div>
 <div><h4>Beste Reisezeit</h4><p>${esc(p.t)}</p></div>
 <div><h4>Preis für 6 (Schätzung)</h4><p>${esc(p.e)}</p></div>
 </div></details></article>`;
@@ -144,6 +163,8 @@ function renderCmp() {
   h += row('Besondere Häuser für 6', ps.map(p => `<span class="stars">${st(p.s[3])}</span><br>${esc(p.h)}`), best(ps.map(p => p.s[3])));
   h += row('Restaurants', ps.map(p => `${p.food.length} insgesamt<br>Veggie: ${p.food.filter(f => f[2] === 'v').map(f => esc(f[0])).join(', ') || 'nicht ausdrücklich'}`), best(ps.map(p => p.food.length)));
   h += row('Essen für Vegetarier', ps.map(p => `<span class="stars">${st(p.s[6])}</span>`), best(ps.map(p => p.s[6])));
+  h += row('Supermarkt in der Nähe', ps.map(p => `<span class="stars">${st(p.s[7])}</span><br>${p.sm.slice(0, 3).map(m => `${esc(m[0])} (${km(m[2])})`).join('<br>')}`), best(ps.map(p => p.s[7])));
+  h += row('Größe', ps.map(p => p.houses ? esc(p.houses) : 'keine Angabe'));
   h += row('Preis p. P. (Premium, 4 Nächte, Schätzung)', ps.map((p, i) => eur(pp[i])), best(pp, false));
   h += row('Gästenote Parkvakanties', ps.map(p => p.g), best(ps.map(p => p.g === '–' ? null : parseFloat(p.g.replace(',', '.')))));
   h += row('Beste Reisezeit', ps.map(p => esc(p.t)));

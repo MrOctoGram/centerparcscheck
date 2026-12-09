@@ -175,6 +175,22 @@ a{color:inherit}
 .pc ul{margin:4px 0 0;padding-left:18px}
 .pc .p h4{color:var(--pine)}
 .pc .c h4{color:var(--raft)}
+.gal{position:relative;background:#0d5f61}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:16/9}
+.strip::-webkit-scrollbar{display:none}
+.strip:focus-visible{outline:3px solid var(--foam);outline-offset:-3px}
+.strip figure{flex:0 0 100%;margin:0;position:relative;scroll-snap-align:start}
+.strip img{width:100%;height:100%;object-fit:cover;display:block;background:#0d5f61}
+.strip figcaption{position:absolute;right:0;bottom:0;max-width:85%;font-size:11px;padding:3px 8px;background:rgba(4,40,41,.72);border-top-left-radius:8px}
+.strip figcaption a{color:#e6fbfa;text-decoration:none}
+.gal .rk{position:absolute;left:14px;top:12px;background:var(--raft);color:#fff;font-family:var(--disp);font-weight:800;font-size:18px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff}
+.gal .cnt{position:absolute;right:10px;top:12px;font-size:12px;font-weight:700;color:#fff;background:rgba(4,40,41,.72);padding:4px 10px;border-radius:99px}
+.pic .noph{position:absolute;right:10px;bottom:8px;font-size:12px;color:#fff;background:rgba(4,40,41,.72);padding:3px 9px;border-radius:99px}
+.sm{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.sm li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline}
+.sm li span{color:var(--mut);font-size:14px}
+.sm .km{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.card .note{font-size:14px;color:var(--mut);margin-top:6px}
 .food{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px}
 .food li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:9px;align-items:baseline}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--line)}
@@ -303,7 +319,9 @@ footer code{font-size:13px}
 <li><a href="https://www.reischeck.nl/mooiste-zwembaden-met-wildwaterbaan/">reischeck.nl – Zwembaden met wildwaterbaan</a></li>
 <li><a href="https://www.parkvakanties.nl/blog/algemeen/vakantiepark-met-wildwaterbaan-14x-de-allerleukste/">parkvakanties.nl – Vakantieparken met wildwaterbaan</a>, Videos und Gästebewertungen</li>
 <li><a href="https://www.familienreisefieber.de/center-parcs-ferienhaeuser/">familienreisefieber.de – Vergleich der Ferienhäuser</a></li>
-<li><a href="https://www.centerparcs.de/">centerparcs.de</a> – Parkseiten und Restaurants</li>
+<li><a href="https://www.centerparcs.de/">centerparcs.de</a> – Parkseiten, Restaurants und Parkpläne</li>
+<li>Supermärkte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL), Stand Dezember 2026, Entfernungen als Luftlinie</li>
+<li>Fotos: <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>; Urheber und Lizenz stehen an jedem Bild und führen zur Dateiseite</li>
 <li><a href="https://www.schulministerium.nrw/ferienordnung-fuer-nordrhein-westfalen-fuer-die-schuljahre-bis-202930">Schulministerium NRW</a>, <a href="https://www.rijksoverheid.nl/onderwerpen/schoolvakanties/overzicht-schoolvakanties-per-schooljaar/overzicht-schoolvakanties-2026-2027">Rijksoverheid</a>, <a href="https://www.vlaanderen.be/onderwijs-en-vorming/wat-mag-en-moet-op-school/schoolvakanties-vrije-dagen-en-afwezigheden/schoolvakanties">Vlaanderen.be</a> – Schulferien</li>
 <li>happycow.net, touristik-aktuell.de, mydealz.de, urlaubspiraten.de, tui.nl</li>
 </ul>

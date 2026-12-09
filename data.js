@@ -141,3 +141,51 @@ window.HOLIDAYS = [
  {k:'be',name:'Belgien (Flandern)',col:'#b58cd8',r:[['2027-01-01','2027-01-03'],['2027-02-08','2027-02-14'],['2027-03-29','2027-04-11'],['2027-05-06','2027-05-07'],['2027-05-17','2027-05-17'],['2027-07-01','2027-08-31'],['2027-11-01','2027-11-07'],['2027-12-27','2027-12-31']]}
 ];
 window.FEAST = [['2027-01-01','Neujahr'],['2027-02-08','Rosenmontag'],['2027-03-26','Karfreitag'],['2027-03-29','Ostermontag'],['2027-05-01','1. Mai'],['2027-05-06','Christi Himmelfahrt'],['2027-05-17','Pfingstmontag'],['2027-05-27','Fronleichnam'],['2027-10-03','Tag der Deutschen Einheit'],['2027-11-01','Allerheiligen'],['2027-12-25','1. Weihnachtstag'],['2027-12-26','2. Weihnachtstag']];
+
+// ---------- Ergänzungen: Supermärkte, Fotos, Lage und Größe ----------
+// sm: [Name, Ort, km Luftlinie vom Park] laut OpenStreetMap (Stand Dezember 2026), smS = Sterne für „Supermarkt in der Nähe“
+// img: [Dateiname auf Wikimedia Commons, Urheber oder null, Lizenz]
+// geo: [Breite, Länge] des Parks, houses: Anzahl Unterkünfte laut Quellen
+const EXTRA = {
+ kempervennen:{smS:5,geo:[51.3278,5.4190],houses:'739 Cottages',sm:[['Aldi','Dommelen',3],['PLUS','Dommelen',3.2],['Nettorama','Dommelen',3.5],['Albert Heijn','Dommelen',3.9],['Lidl','Valkenswaard',4.1],['Jumbo','Valkenswaard',4.4]],
+  smNote:'Discounter in Dommelen und Valkenswaard, rund 5–10 Minuten mit dem Auto.',
+  img:[['Kempervennen 1.jpg','Joris','CC BY-SA 4.0'],['Kempervennen 2.jpg','Joris','CC BY-SA 4.0'],['Kempervennen 3.jpg','Joris','CC BY-SA 4.0'],['Bungalow op De Kempervennen.jpg','Joris','CC BY-SA 4.0'],['Kempervennen, interieur cottage 2.jpg','Joris','CC BY-SA 4.0'],['Center Parcs De Kempervennen (80515613).jpeg','Dennis Lamczak','CC BY-SA 3.0']]},
+ meerdal:{smS:3,geo:[51.4569,5.9521],houses:'über 600 Cottages',sm:[['Jumbo, Albert Heijn, Lidl, PLUS','Horst',7],['Albert Heijn, Jumbo','Sevenum',7.6],['Boon\'s Dagmarkt (klein)','Ysselsteyn',5.4]],
+  smNote:'Größere Supermärkte erst in Horst oder Sevenum, gut 10 Minuten mit dem Auto.',
+  img:[['WildwaterbaanMD.jpg','DreCube','CC BY-SA 3.0'],['Het Meerdal.jpg','Joris','CC BY-SA 4.0'],['Het Meerdal 2.jpg','Joris','CC BY-SA 4.0'],['Het Meerdal 3.jpg','Joris','CC BY-SA 4.0'],['Centerparcs Het Meerdal, Blick aus Bungalow - panoramio.jpg','Helfmann','CC BY-SA 3.0']]},
+ portzelande:{smS:4,geo:[51.7560,3.8600],houses:'rund 700 Häuser',sm:[['PLUS','Scharendijke',2.8],['Aldi','Ouddorp',7.4],['Albert Heijn','Ouddorp',7.8],['Jumbo','Ouddorp',8.2]],
+  smNote:'PLUS jenseits des Brouwersdams; die Discounter liegen im Ort Ouddorp.',
+  img:[['Port Zélande1.jpg','Michiel1972','CC BY-SA 3.0'],['PortZelande.jpg','Hajotthu','CC BY-SA 3.0'],['Portzelandemarketdome.jpg',null,'gemeinfrei'],['Port Zélande de Marina (2460370217).jpg','Bert Kaufmann','CC BY 2.0']]},
+ vossemeren:{smS:5,geo:[51.2576,5.3205],houses:null,sm:[['Colruyt','Lommel',3.1],['Carrefour','Lommel',3.1],['Jumbo','Lommel',3.2],['Delhaize','Lommel',3.5],['Lidl','Lommel',3.8],['Aldi','Lommel',4]],
+  smNote:'Große Auswahl in Lommel; Colruyt gilt in Belgien als besonders günstig.',
+  img:[['See (Center Parcs De Vossemeren 2014-03) - panoramio.jpg','Professor Phisigma','CC BY-SA 3.0'],['Brückenpanorama (Center Parcs De Vossemeren 2014-03) - panoramio.jpg','Professor Phisigma','CC BY-SA 3.0'],['Vossemeren - Plaza 1.jpg','Joris','CC BY-SA 4.0'],['De Vossemeren - Bungalow.jpg','Joris','CC BY-SA 4.0']]},
+ zandvoort:{smS:5,geo:[52.3799,4.5366],houses:'428 Cottages und 116 Hotelzimmer',sm:[['Vomar','Zandvoort',0.8],['Dirk','Zandvoort',0.9],['Albert Heijn','Zandvoort',1],['DekaMarkt','Zandvoort',1.1]],
+  smNote:'Mitten im Ort: Vomar und Dirk sind zu Fuß erreichbar und günstiger als Albert Heijn.',
+  img:[['Eingang zum Sun Parcs - panoramio.jpg','Helfmann','CC BY-SA 3.0']],imgNote:'Älteres Foto vor der Renovierung.'},
+ huttenheugte:{smS:5,geo:[52.6740,6.7757],houses:null,sm:[['Jumbo','Coevorden',2.7],['Albert Heijn','Coevorden',2.8],['Aldi, Lidl','Coevorden',3.1],['PLUS','Dalen',3.1]],
+  smNote:'Alle großen Ketten in Coevorden, etwa 5 Minuten mit dem Auto.',
+  img:[['Center Parcs De Huttenheugte.JPG','Spacekid','CC0'],['De Huttenheugte 1.jpg','Joris','CC BY-SA 4.0'],['De Huttenheugte 2.jpg','Joris','CC BY-SA 4.0'],['Huttenheugte 4.jpg','Joris','CC BY-SA 4.0']]},
+ bostalsee:{smS:5,geo:[49.5698,7.0828],houses:'500 Unterkünfte',sm:[['Edeka','Türkismühle',2.9],['Netto','Türkismühle',3.1],['Frische-Markt (klein)','Sötern',3.7]],
+  smNote:'Edeka und Netto in Türkismühle, rund 5 Minuten mit dem Auto.',img:[]},
+ allgaeu:{smS:4,geo:[47.7842,10.0629],houses:null,sm:[['Nahkauf','an der Allgäuallee, beim Park',0],['Aldi Süd, Norma','Leutkirch',5],['Rewe','Leutkirch',5.5],['Lidl','Leutkirch',5.6],['Feneberg','Leutkirch',5.9]],
+  smNote:'Ein Nahkauf liegt direkt an der Parkstraße; die Discounter in Leutkirch.',
+  img:[['Die Aussenbecken im Aqua Mundo Park Allgäu.jpg','Einfachkartoffel','CC BY-SA 4.0'],['Das Wellenbad im Center Parcs Park Allgäu.jpg','Einfachkartoffel','CC BY-SA 4.0'],['Park Allgäu 100.jpg','UNTERMVIERENBERGE-2','CC BY-SA 4.0']]},
+ eifel:{smS:4,geo:[50.2574,6.9771],houses:'rund 470 Häuser',sm:[['Edeka (klein)','Uersfeld',2.5],['Edeka','Kelberg',5.4],['Lidl','Kelberg',5.8]],
+  smNote:'Kleiner Edeka im Nachbardorf, größere Märkte in Kelberg (gut 5 km).',
+  img:[['Aqua Mundo CP PE.jpg','Tomhouben','CC BY-SA 4.0'],['HE212NEW1.jpg','Tomhouben','CC BY-SA 4.0'],['HE751 (1).jpg','Tomhouben','CC BY-SA 4.0']]},
+ hochsauerland:{smS:5,geo:[51.2088,8.6904],houses:'561 Häuser',sm:[['Rewe','Medebach',1.1],['Aldi','Medebach',1.6],['Edeka','Medebach',1.8],['Netto','Medebach',2]],
+  smNote:'Medebach liegt direkt neben dem Park: vier Supermärkte in 1–2 km.',
+  img:[['Center Parcs Hochsauerland Ferienhaus am See.jpg','Einfachkartoffel','CC BY-SA 4.0'],['Center Parcs Hochsauerland VIP Ferienhaus.jpg','Einfachkartoffel','CC BY-SA 4.0'],['Center Parcs Hochsauerland Waterplayhouse in Aqua Mundo.jpg','Einfachkartoffel','CC BY-SA 4.0']]},
+ eemhof:{smS:3,geo:[52.2606,5.4012],houses:null,sm:[['Lidl, Jumbo, Albert Heijn, Vomar','Spakenburg',2],['Lidl, Jumbo, PLUS','Nijkerk',6.4],['Albert Heijn, Lidl, Vomar','Zeewolde',12]],
+  smNote:'Spakenburg liegt nur 2 km Luftlinie entfernt, aber auf der anderen Seite des Eemmeers – die Fahrt ist deutlich länger.',
+  img:[['Eemhof - Bungalow.jpg','Joris','CC BY-SA 4.0'],['Bungalows am See - panoramio.jpg','Helfmann','CC BY-SA 3.0'],['Eemhof - Zwembad.jpg','Joris','CC BY-SA 4.0'],['Eemhof - Turbo Twister.jpg','Joris','CC BY-SA 4.0']]},
+ heijderbos:{smS:5,geo:[51.6744,5.9972],houses:null,sm:[['Albert Heijn','Gennep',3],['Lidl','Gennep',3.1],['Jumbo, Aldi','Gennep',3.3]],
+  smNote:'Alle großen Ketten in Gennep, etwa 5 Minuten mit dem Auto.',
+  img:[['Het Heijderbos 1.jpg','Joris','CC BY-SA 4.0'],['Het Heijderbos 2.jpg','Joris','CC BY-SA 4.0'],['Centerparcs aquamundo.jpg',null,'gemeinfrei'],['Centerparcs cottage.jpg','Ralphitz','gemeinfrei']]},
+ bispingen:{smS:5,geo:[53.0714,10.0059],houses:null,sm:[['Penny','Bispingen',1.2],['Lidl','Bispingen',1.3],['Edeka','Bispingen',1.5]],
+  smNote:'Penny, Lidl und Edeka im Ort Bispingen, nur gut 1 km vom Park.',
+  img:[['Center Park Bispingen Hausboote.jpg',null,'CC BY 3.0'],['Centerparcs Bungalow "Bispinger Heide" - panoramio.jpg',null,'CC BY-SA 3.0'],['Centerparcs Bungalow "Bispinger Heide" - panoramio (1).jpg',null,'CC BY-SA 3.0']]},
+ nordsee:{smS:4,geo:[53.5728,8.2613],houses:null,sm:[['Markant','Tossens (Nordseeallee)',1],['Nah & Frisch','Eckwarden',4]],
+  smNote:'Ein Markant liegt im Ort Tossens an derselben Straße wie der Park.',img:[]}
+};
+window.PARKS.forEach(p => { Object.assign(p, EXTRA[p.id]); p.s = [...p.s, p.smS]; });
