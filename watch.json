@@ -1,0 +1,10 @@
+{
+  "_info": "Einstellungen für den täglichen Preis-Check. Reise immer Sonntag bis Freitag (5 Nächte). Parks dürfen geändert werden. rooms = Mindestzahl Schlafzimmer.",
+  "persons": 4,
+  "rooms": 3,
+  "arrive": "Sonntag",
+  "nights": 5,
+  "parks": ["kempervennen", "allgaeu", "meerdal", "portzelande", "eemhof", "troisforets", "zandvoort", "heijderbos", "vossemeren", "erperheide"],
+  "months_daily": 6,
+  "months_weekly": 12
+}

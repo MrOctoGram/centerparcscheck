@@ -60,6 +60,21 @@ a{color:inherit}
 #pForm button.del{color:var(--raft)}
 #pErr{color:var(--raft);font-weight:600;margin:0}
 .pout{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--raft) 12%,transparent);font-size:15px}
+.hl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.hl li{display:grid;gap:6px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line)}
+.hl li.fit{border-color:var(--riv);background:color-mix(in srgb,var(--riv) 8%,transparent)}
+.hl .hn{display:grid;gap:2px;min-width:0}.hl .hn span{font-size:13.5px;color:var(--mut)}.hl .tb{font-style:italic}
+.hl .hv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-variant-numeric:tabular-nums}.hl .hv .pp{font-size:17px;color:inherit}
+.hl .hv span{font-size:12.5px;color:var(--mut)}.hl s{color:var(--mut);font-size:13px}
+.tr{font-size:12px;font-weight:700}.tr.dn{color:var(--pine)}.tr.up{color:var(--raft)}
+.chart{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:8px;margin:8px 0 18px}
+.lc{width:100%;height:auto;display:block}.lc .gl{stroke:var(--line);stroke-width:1}.lc .ax{font-size:11.5px;fill:var(--mut)}
+.lc .pt circle{fill:var(--card);stroke:var(--riv);stroke-width:2.5}.lc .pt.mi circle{fill:var(--pine);stroke:var(--pine)}
+.lc .pt.on circle{fill:var(--raft);stroke:var(--raft)}#prA .pt{cursor:pointer}
+.prsel{display:grid;gap:6px;font-weight:600;max-width:360px;margin:6px 0 10px}
+.prsel select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:8px 12px;font-size:16px}
+.toplist{padding-left:22px;display:grid;gap:8px}.toplist span{display:block;font-size:13.5px;color:var(--mut)}
+.real{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -292,6 +307,13 @@ a{color:inherit}
 .res .note{font-size:13px;color:#a9d8d6;margin-top:12px}
 .res .btn{border-color:#fff;color:#fff;margin-top:6px}
 </style>
+<section id="preise"><div class="in">
+<h2>Echte Preise, Sonntag bis Freitag</h2>
+<p class="lead">Ein täglicher Check liest bei Center Parcs die Preise: für jeden Park das günstigste Angebot je Haustyp und für die zehn Favoriten jeden Anreise-Sonntag der nächsten Monate, jeweils Sonntag bis Freitag. So seht ihr, wann es günstig wird.</p>
+<p class="note" id="prStand"></p>
+<div id="prices"></div>
+<p class="note">Preise ohne Kurtaxe, so wie Center Parcs sie anzeigt. Gebucht wird nichts. Welche Parks beobachtet werden, steht in <code>watch.json</code> im Repo.</p>
+</div></section>
 <section id="kosten" class="alt"><div class="in">
 <h2>Was kostet uns das?</h2>
 <p class="lead">Park, Haus und Zeitraum wählen – der Rechner schätzt den Preis pro Person. Ein grober Richtwert, keine Live-Preise.</p>
@@ -312,6 +334,7 @@ a{color:inherit}
 <div class="rng" id="rRange"></div>
 <table id="rTab"></table>
 <p class="note">Schätzung aus Beispielpreisen und Aktionen 2026; Center Parcs ändert die Preise täglich. Kurtaxe geschätzt. Extras wie Bettwäsche, Wunschlage oder Halbpension selbst eintragen.</p>
+<p class="real" id="rReal" hidden></p>
 <a class="btn" id="rLink" href="#">Echten Preis beim Park prüfen</a>
 </div>
 </div>
@@ -379,9 +402,9 @@ footer{padding:36px 0 calc(110px + env(safe-area-inset-bottom));font-size:14px;c
 footer ul{padding-left:18px}
 footer code{font-size:13px}
 .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:color-mix(in srgb,var(--lag) 93%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:5px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.tabs a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:11px 2px;border-radius:999px;white-space:nowrap}
+.tabs a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;padding:11px 1px;border-radius:999px;white-space:nowrap}
 .tabs a.on{background:rgba(255,255,255,.18)}
-@media(max-width:380px){.tabs a{font-size:12.5px}}
+@media(max-width:400px){.tabs a{font-size:12px}}
 @media(min-width:880px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:600px}}
 </style>
 <footer><div class="in">
@@ -403,7 +426,7 @@ footer code{font-size:13px}
 </div></footer>
 
 <nav class="tabs" aria-label="Abschnitte">
-<a href="#rangliste" data-s="rangliste">Ranking</a><a href="#vergleich" data-s="vergleich">Vergleich</a><a href="#parks" data-s="parks">Parks</a><a href="#kosten" data-s="kosten">Kosten</a><a href="#kalender" data-s="kalender">Kalender</a>
+<a href="#rangliste" data-s="rangliste">Ranking</a><a href="#vergleich" data-s="vergleich">Vergleich</a><a href="#parks" data-s="parks">Parks</a><a href="#preise" data-s="preise">Preise</a><a href="#kosten" data-s="kosten">Kosten</a><a href="#kalender" data-s="kalender">Kalender</a>
 </nav>
 
 <dialog id="pDlg" aria-labelledby="pTitle"><form id="pForm" novalidate>

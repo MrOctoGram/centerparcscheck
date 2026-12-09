@@ -83,6 +83,97 @@ ${back}
 ${front}</svg>`;
 }
 
+/* ---------- Echte Preise (täglicher Preis-Check) ---------- */
+let PR = null;
+const MONS = ['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.'];
+const dd = s => { const [y, m, d] = s.split('-').map(Number); return `${d}. ${MONS[m - 1]}`; };
+const ddY = s => dd(s) + ' ' + s.slice(0, 4);
+const ddS = s => { const [, m, d] = s.split('-').map(Number); return `${d}.${m}.`; };
+const fresh = (P, T) => T.seen === P.checked;
+function fitOf(pid) {
+  const P = PR && PR.parks[pid]; if (!P || !P.ok) return null;
+  const pp = cur(), ts = Object.values(P.types).filter(t => fresh(P, t));
+  if (!ts.length) return null;
+  return ts.filter(t => t.pers >= pp.pers && t.rooms >= (pp.rooms || 1));
+}
+function spark(h, w = 90, ht = 26) {
+  const v = h.map(e => e[1]); if (v.length < 2) return '';
+  const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const pts = v.map((y, i) => `${(i / (v.length - 1) * (w - 4) + 2).toFixed(1)},${(ht - 3 - (y - lo) / r * (ht - 6)).toFixed(1)}`).join(' ');
+  return `<svg class="spk" viewBox="0 0 ${w} ${ht}" width="${w}" height="${ht}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--riv)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function trend(h) {
+  if (h.length < 2) return '';
+  const d = h[h.length - 1][1] - h[0][1]; if (!d) return '<span class="tr">unverändert</span>';
+  return `<span class="tr ${d < 0 ? 'dn' : 'up'}">${d < 0 ? '▼' : '▲'} ${eur(Math.abs(d))} seit ${ddS(h[0][0])}</span>`;
+}
+function housePrices(p) {
+  const P = PR && PR.parks[p.id];
+  if (!PR) return `<h4>Häuser und echte Preise</h4><p class="note">Werden geladen …</p>`;
+  if (!P || !P.ok) return `<h4>Häuser und echte Preise</h4><p class="note">Für diesen Park gibt es noch keine Daten aus dem täglichen Preis-Check.</p>`;
+  const pp = cur();
+  const ts = Object.entries(P.types).filter(([, t]) => fresh(P, t)).sort((a, b) => a[1].rooms - b[1].rooms || a[1].h.at(-1)[1] - b[1].h.at(-1)[1]);
+  const rows = ts.map(([k, t]) => { const e = t.h.at(-1), det = PR.details[`${p.id}|${k}`], fit = t.pers >= pp.pers && t.rooms >= (pp.rooms || 1);
+    const tbl = det ? (det.table ? (/^esstisch/i.test(det.table) ? esc(det.table) : `Esstisch: ${esc(det.table)}`) : 'Esstisch: in der Ausstattung nicht genannt') : '';
+    return `<li class="${fit ? 'fit' : ''}"><div class="hn"><b>${esc(t.name)}</b><span>${t.pers} Pers. · ${t.rooms} ${t.rooms === 1 ? 'Schlafzimmer' : 'Schlafzimmer'}${t.m2 ? ` · ${t.m2} m²` : ''}${det && det.baths ? ` · ${det.baths} ${det.baths === 1 ? 'Bad' : 'Bäder'}` : ''}</span>${tbl ? `<span class="tb">${tbl}</span>` : ''}</div>
+<div class="hv"><span class="pp"><b>ab ${eur(e[1])}</b>${e[2] && e[2] > e[1] ? ` <s>${eur(e[2])}</s>` : ''}</span><span>${e[3] ? `${dd(e[3])} – ${dd(e[4])}` : ''}</span>${spark(t.h)}${trend(t.h)}</div></li>`; }).join('');
+  return `<h4>Häuser und echte Preise</h4><p class="note">Günstigster freier Termin je Haustyp, Preis pro Haus ohne Kurtaxe. Stand ${ddY(P.checked)}. Hervorgehoben: passt zum Profil „${esc(pp.name)}“ (mind. ${pp.pers} Pers., ${pp.rooms} Schlafzimmer).</p><ul class="hl">${rows}</ul>`;
+}
+/* Diagramm: Linie mit Punkten, x = Kategorien */
+function lineChart(pts, { sel = -1, unit = '€', step = false, label = '' } = {}) {
+  if (!pts.length) return '';
+  const W = innerWidth < 600 ? 360 : 700, H = innerWidth < 600 ? 190 : 240, L = 50, R = 12, T = 14, B = 30, v = pts.map(p => p.y);
+  let lo = Math.min(...v), hi = Math.max(...v); const pad = Math.max(10, (hi - lo) * .15); lo = Math.max(0, lo - pad); hi += pad;
+  const X = i => L + (pts.length === 1 ? (W - L - R) / 2 : i / (pts.length - 1) * (W - L - R)), Y = y => T + (1 - (y - lo) / (hi - lo)) * (H - T - B);
+  const ticks = [0, .5, 1].map(f => lo + f * (hi - lo));
+  let d = ''; pts.forEach((p, i) => { d += i ? (step ? ` H${X(i).toFixed(1)} V${Y(p.y).toFixed(1)}` : ` L${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`) : `M${X(0).toFixed(1)},${Y(p.y).toFixed(1)}`; });
+  const every = Math.ceil(pts.length / (W < 400 ? 5 : 9)), mi = v.indexOf(Math.min(...v));
+  return `<svg class="lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${Math.round(t)} ${unit}</text>`).join('')}
+<path d="${d}" fill="none" stroke="var(--riv)" stroke-width="3" stroke-linejoin="round"/>
+${pts.map((p, i) => `<g class="pt${i === sel ? ' on' : ''}${i === mi ? ' mi' : ''}" data-i="${i}"><circle cx="${X(i)}" cy="${Y(p.y)}" r="${i === sel ? 7 : 4.5}"/><rect x="${X(i) - Math.max(6, (W - L - R) / pts.length / 2)}" y="${T}" width="${Math.max(12, (W - L - R) / pts.length)}" height="${H - T - B}" fill="transparent"/><title>${esc(p.x)}: ${eur(p.y)}</title></g>`).join('')}
+${pts.map((p, i) => (i % every === 0 && pts.length - 1 - i >= every * .6) || i === pts.length - 1 ? `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" class="ax">${esc(p.s || p.x)}</text>` : '').join('')}
+</svg>`;
+}
+let prPark = store.get('cpprp', null), prSel = null;
+function renderPrices() {
+  const box = $('prices'); if (!box) return;
+  if (!PR || !PR.watch || !Object.keys(PR.watch).length) {
+    box.innerHTML = `<p class="note">Noch keine Preisdaten. Der tägliche Preis-Check schreibt seine Ergebnisse hierher; nach dem ersten Lauf erscheinen die Diagramme.</p>`; $('prStand').textContent = ''; return; }
+  const W = Object.values(PR.watch).filter(w => w.seen === PR.updated);
+  const parks = [...new Set(W.map(w => w.park))];
+  if (!parks.includes(prPark)) prPark = parks[0];
+  $('prStand').textContent = `Stand ${ddY(PR.updated)} · täglich aktualisiert · ${PR.runs.length} ${PR.runs.length === 1 ? 'Lauf' : 'Läufe'} bisher`;
+  // je Anreise den günstigsten Haustyp
+  const by = {}; W.filter(w => w.park === prPark).forEach(w => { const c = by[w.arrive]; if (!c || w.h.at(-1)[1] < c.h.at(-1)[1]) by[w.arrive] = w; });
+  const arr = Object.keys(by).sort();
+  if (!arr.includes(prSel)) { const vals = arr.map(a => by[a].h.at(-1)[1]); prSel = arr[vals.indexOf(Math.min(...vals))]; }
+  const si = arr.indexOf(prSel), w = by[prSel];
+  const best = W.reduce((m, x) => { const k = x.park + x.arrive; if (!m[k] || x.h.at(-1)[1] < m[k].h.at(-1)[1]) m[k] = x; return m; }, {});
+  const top = Object.values(best).sort((a, b) => a.h.at(-1)[1] - b.h.at(-1)[1]).slice(0, 5);
+  const pn = id => (P.find(p => p.id === id) || { n: id }).n;
+  box.innerHTML = `<label class="prsel">Park<select id="prPark">${parks.map(id => `<option value="${id}"${id === prPark ? ' selected' : ''}>${esc(pn(id))}</option>`).join('')}</select></label>
+<h3>Preis je Anreise-Sonntag</h3><p class="note">Günstigstes Haus mit mind. ${w.rooms} Schlafzimmern, Sonntag bis Freitag (${w.nights} Nächte). Punkt antippen zeigt den Verlauf.</p>
+<div class="chart" id="prA">${lineChart(arr.map(a => ({ x: `So ${dd(a)}`, s: ddS(a), y: by[a].h.at(-1)[1] })), { sel: si, label: 'Preis je Anreise-Sonntag' })}</div>
+<h3>So hat sich der Preis entwickelt</h3><p class="note"><b>${esc(pn(prPark))}</b>, ${esc(w.name)} (${w.pers} Pers., ${w.rooms} Schlafzimmer), So ${dd(w.arrive)} – Fr ${dd(addD(w.arrive, w.nights))}: jetzt <b>${eur(w.h.at(-1)[1])}</b>${w.h.length > 1 ? `, zuerst gesehen ${eur(w.h[0][1])} am ${ddS(w.h[0][0])}, günstigster Stand ${eur(Math.min(...w.h.map(e => e[1])))}` : ' – Verlauf startet mit dem ersten Lauf'}.</p>
+<div class="chart">${lineChart(histPts(w.h), { step: true, label: 'Preisverlauf' })}</div>
+<h3>Die 5 günstigsten Wochen gerade</h3><ol class="toplist">${top.map(x => `<li><b>${eur(x.h.at(-1)[1])}</b> ${esc(pn(x.park))}, So ${dd(x.arrive)} <span>${esc(x.name)} · ${trend(x.h) || 'neu'}</span></li>`).join('')}</ol>`;
+}
+const addD = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+function histPts(h) { // Stufen bis heute verlängern
+  const pts = h.map(e => ({ x: ddY(e[0]), s: ddS(e[0]), y: e[1] }));
+  if (h.at(-1)[0] !== PR.updated) pts.push({ x: ddY(PR.updated), s: ddS(PR.updated), y: h.at(-1)[1] });
+  return pts;
+}
+document.addEventListener('change', e => { if (e.target.id === 'prPark') { prPark = e.target.value; prSel = null; store.set('cpprp', prPark); renderPrices(); } });
+document.addEventListener('click', e => { const g = e.target.closest('#prA .pt'); if (!g) return; const by = Object.values(PR.watch).filter(w => w.park === prPark && w.seen === PR.updated).map(w => w.arrive); prSel = [...new Set(by)].sort()[+g.dataset.i]; renderPrices(); });
+function loadPrices() {
+  fetch('prices.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+    PR = d || { parks: {}, watch: {}, details: {}, runs: [] };
+    renderPrices(); renderRank(); calc();
+  });
+}
+
 /* ---------- Ranking ---------- */
 const sw = () => w.reduce((a, b) => a + b, 0) || 1;
 const ring = sc => { const r = 27, C = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Note ${fmt(sc)} von 5"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--riv)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * sc / 5).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="39" text-anchor="middle">${fmt(sc)}</text></svg>`; };
@@ -94,10 +185,11 @@ if (matchMedia('(min-width:880px)').matches) $('wt').open = true;
 function renderRank() {
   const S = sw();
   ranked = P.map(p => ({ ...p, sc: p.s.reduce((a, v, i) => a + w[i] * val(v), 0) / S })).sort((a, b) => b.sc - a.sc);
-  const pp = cur(), out = ranked.filter(p => (pp.maxd && mins(p.d) > pp.maxd) || (pp.ww && !(p.s[0] > 1)));
+  const pp = cur(), noRoom = p => { const f = fitOf(p.id); return f !== null && !f.length; };
+  const out = ranked.filter(p => (pp.maxd && mins(p.d) > pp.maxd) || (pp.ww && !(p.s[0] > 1)) || noRoom(p));
   ranked = ranked.filter(p => !out.includes(p));
   ranked.forEach((p, i) => p.r = i + 1);
-  $('pOut').textContent = out.length ? `${out.length} ${out.length === 1 ? 'Park passt' : 'Parks passen'} nicht zum Profil „${pp.name}“ (${[pp.maxd ? 'Fahrt ' + MAXD.find(m => m[0] === pp.maxd)[1] : '', pp.ww ? 'nur mit Wildwasserbahn' : ''].filter(Boolean).join(', ')}) und ${out.length === 1 ? 'ist' : 'sind'} ausgeblendet.` : '';
+  $('pOut').textContent = out.length ? `${out.length} ${out.length === 1 ? 'Park passt' : 'Parks passen'} nicht zum Profil „${pp.name}“ (${[pp.maxd ? 'Fahrt ' + MAXD.find(m => m[0] === pp.maxd)[1] : '', pp.ww ? 'nur mit Wildwasserbahn' : '', out.some(noRoom) ? `kein freies Haus für ${pp.pers} mit ${pp.rooms} Schlafzimmern` : ''].filter(Boolean).join(', ')}) und ${out.length === 1 ? 'ist' : 'sind'} ausgeblendet.` : '';
   $('pOut').hidden = !out.length;
   document.querySelector('#flt [data-f=all]').textContent = `Alle ${ranked.length}`;
   const vis = ranked.filter(p => filter === 'all' || (filter === 'new' && !p.known) || (filter === 'known' && p.known) || (filter === 'ww' && p.s[0] > 1) || (filter === 'near' && mins(p.d) <= 180));
@@ -188,6 +280,7 @@ ${gallery(p)}
 <div><h4>Rutschen-Steckbrief</h4>${slideBox(p)}</div>
 <div><h4>Aktivitäten</h4>${actBox(p)}</div>
 <div><h4>Häuser für 6</h4><p>${esc(p.h)}</p></div>
+<div class="hp" data-hp="${p.id}">${housePrices(p)}</div>
 <div class="crit">${K.map((k, i) => `<span>${k}</span><span class="stars">${st(p.s[i])}</span>`).join('')}</div>
 <div class="pc"><div class="p"><h4>Pro</h4><ul>${p.p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="c"><h4>Contra</h4><ul>${p.cn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
 <div><h4>Restaurants</h4><ul class="food">${p.food.map(f => `<li><span class="dot ${f[2] || ''}"></span><span><b>${esc(f[0])}</b> – ${esc(f[1])}</span></li>`).join('')}</ul>
@@ -275,6 +368,9 @@ function calc() {
   $('rRange').textContent = `Spanne etwa ${eur(r.lo)} bis ${eur(r.hi)} pro Person`;
   $('rTab').innerHTML = `<tr><td>Ferienhaus (${r.nights} Nächte, ${SEASON[cs.s][0]})</td><td>${eur(r.house)}</td></tr><tr><td>Kurtaxe (geschätzt, ${pers} Pers.)</td><td>${eur(r.tax)}</td></tr><tr><td>Extras</td><td>${eur(r.extra)}</td></tr><tr><td>Gesamt</td><td>${eur(r.total)}</td></tr>`;
   $('rLink').href = p.url;
+  const f = fitOf(p.id), best = f && f.length ? f.reduce((m, t) => t.h.at(-1)[1] < m.h.at(-1)[1] ? t : m) : null;
+  $('rReal').innerHTML = best ? `Echter Preis laut täglichem Check: <b>ab ${eur(best.h.at(-1)[1])}</b> für das ${esc(best.name)} (${best.pers} Pers., ${best.rooms} Schlafzimmer), ${dd(best.h.at(-1)[3])} – ${dd(best.h.at(-1)[4])}, ohne Kurtaxe.` : '';
+  $('rReal').hidden = !best;
 }
 ['cPark', 'cPers', 'cExtra'].forEach(id => $(id).addEventListener('input', calc));
 
@@ -418,7 +514,7 @@ const openHash = () => { const c = document.getElementById(location.hash.slice(1
 window.addEventListener('hashchange', openHash);
 const tabs = [...document.querySelectorAll('.tabs a')];
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.s === en.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
-['rangliste', 'vergleich', 'parks', 'kosten', 'kalender'].forEach(id => io.observe($(id)));
+['rangliste', 'vergleich', 'parks', 'preise', 'kosten', 'kalender'].forEach(id => io.observe($(id)));
 
-renderRank(); calc(); openHash();
+renderRank(); calc(); openHash(); loadPrices();
 }
