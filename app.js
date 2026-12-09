@@ -114,7 +114,8 @@ function housePrices(p) {
   const pp = cur();
   const ts = Object.entries(P.types).filter(([, t]) => fresh(P, t)).sort((a, b) => a[1].rooms - b[1].rooms || a[1].h.at(-1)[1] - b[1].h.at(-1)[1]);
   const rows = ts.map(([k, t]) => { const e = t.h.at(-1), det = PR.details[`${p.id}|${k}`], fit = t.pers >= pp.pers && t.rooms >= (pp.rooms || 1);
-    const tbl = det ? (det.table ? (/^esstisch/i.test(det.table) ? esc(det.table) : `Esstisch: ${esc(det.table)}`) : 'Esstisch: in der Ausstattung nicht genannt') : '';
+    const okT = det && det.table && /ess|tisch für|tisch mit|stühl/i.test(det.table) && !/frisier|nacht|schreib|couch|beistell|wickel/i.test(det.table);
+    const tbl = det ? (okT ? (/^esstisch/i.test(det.table) ? esc(det.table) : `Esstisch: ${esc(det.table)}`) : 'Esstisch: in der Ausstattung nicht genannt') : '';
     return `<li class="${fit ? 'fit' : ''}"><div class="hn"><b>${esc(t.name)}</b><span>${t.pers} Pers. · ${t.rooms} ${t.rooms === 1 ? 'Schlafzimmer' : 'Schlafzimmer'}${t.m2 ? ` · ${t.m2} m²` : ''}${det && det.baths ? ` · ${det.baths} ${det.baths === 1 ? 'Bad' : 'Bäder'}` : ''}</span>${tbl ? `<span class="tb">${tbl}</span>` : ''}</div>
 <div class="hv"><span class="pp"><b>ab ${eur(e[1])}</b>${e[2] && e[2] > e[1] ? ` <s>${eur(e[2])}</s>` : ''}</span><span>${e[3] ? `${dd(e[3])} – ${dd(e[4])}` : ''}</span>${spark(t.h)}${trend(t.h)}</div></li>`; }).join('');
   return `<h4>Häuser und echte Preise</h4><p class="note">Günstigster freier Termin je Haustyp, Preis pro Haus ohne Kurtaxe. Stand ${ddY(P.checked)}. Hervorgehoben: passt zum Profil „${esc(pp.name)}“ (mind. ${pp.pers} Pers., ${pp.rooms} Schlafzimmer).</p><ul class="hl">${rows}</ul>`;
