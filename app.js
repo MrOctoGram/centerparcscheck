@@ -152,12 +152,14 @@ function renderPrices() {
   const best = W.reduce((m, x) => { const k = x.park + x.arrive; if (!m[k] || x.h.at(-1)[1] < m[k].h.at(-1)[1]) m[k] = x; return m; }, {});
   const top = Object.values(best).sort((a, b) => a.h.at(-1)[1] - b.h.at(-1)[1]).slice(0, 5);
   const pn = id => (P.find(p => p.id === id) || { n: id }).n;
+  const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'], wd = a => WD[new Date(a + 'T12:00:00Z').getUTCDay()];
+  const mon = wd(w.arrive) === 'Mo';
   box.innerHTML = `<label class="prsel">Park<select id="prPark">${parks.map(id => `<option value="${id}"${id === prPark ? ' selected' : ''}>${esc(pn(id))}</option>`).join('')}</select></label>
-<h3>Preis je Anreise-Sonntag</h3><p class="note">Günstigstes Haus mit mind. ${w.rooms} Schlafzimmern, Sonntag bis Freitag (${w.nights} Nächte). Punkt antippen zeigt den Verlauf.</p>
-<div class="chart" id="prA">${lineChart(arr.map(a => ({ x: `So ${dd(a)}`, s: ddS(a), y: by[a].h.at(-1)[1] })), { sel: si, label: 'Preis je Anreise-Sonntag' })}</div>
-<h3>So hat sich der Preis entwickelt</h3><p class="note"><b>${esc(pn(prPark))}</b>, ${esc(w.name)} (${w.pers} Pers., ${w.rooms} Schlafzimmer), So ${dd(w.arrive)} – Fr ${dd(addD(w.arrive, w.nights))}: jetzt <b>${eur(w.h.at(-1)[1])}</b>${w.h.length > 1 ? `, zuerst gesehen ${eur(w.h[0][1])} am ${ddS(w.h[0][0])}, günstigster Stand ${eur(Math.min(...w.h.map(e => e[1])))}` : ' – Verlauf startet mit dem ersten Lauf'}.</p>
+<h3>Preis je Anreise-${mon ? 'Montag' : 'Sonntag'}</h3><p class="note">Günstigstes Haus mit mind. ${w.rooms} Schlafzimmern, ${mon ? 'Montag bis Samstag (hier keine Sonntagsanreise)' : 'Sonntag bis Freitag'} (${w.nights} Nächte). Punkt antippen zeigt den Verlauf.</p>
+<div class="chart" id="prA">${lineChart(arr.map(a => ({ x: `${wd(a)} ${dd(a)}`, s: ddS(a), y: by[a].h.at(-1)[1] })), { sel: si, label: 'Preis je Anreisetag' })}</div>
+<h3>So hat sich der Preis entwickelt</h3><p class="note"><b>${esc(pn(prPark))}</b>, ${esc(w.name)} (${w.pers} Pers., ${w.rooms} Schlafzimmer), ${wd(w.arrive)} ${dd(w.arrive)} – ${wd(addD(w.arrive, w.nights))} ${dd(addD(w.arrive, w.nights))}: jetzt <b>${eur(w.h.at(-1)[1])}</b>${w.h.length > 1 ? `, zuerst gesehen ${eur(w.h[0][1])} am ${ddS(w.h[0][0])}, günstigster Stand ${eur(Math.min(...w.h.map(e => e[1])))}` : ' – Verlauf startet mit dem ersten Lauf'}.</p>
 <div class="chart">${lineChart(histPts(w.h), { step: true, label: 'Preisverlauf' })}</div>
-<h3>Die 5 günstigsten Wochen gerade</h3><ol class="toplist">${top.map(x => `<li><b>${eur(x.h.at(-1)[1])}</b> ${esc(pn(x.park))}, So ${dd(x.arrive)} <span>${esc(x.name)} · ${trend(x.h) || 'neu'}</span></li>`).join('')}</ol>`;
+<h3>Die 5 günstigsten Wochen gerade</h3><ol class="toplist">${top.map(x => `<li><b>${eur(x.h.at(-1)[1])}</b> ${esc(pn(x.park))}, ${wd(x.arrive)} ${dd(x.arrive)} <span>${esc(x.name)} · ${trend(x.h) || 'neu'}</span></li>`).join('')}</ol>`;
 }
 const addD = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 function histPts(h) { // Stufen bis heute verlängern
