@@ -215,6 +215,15 @@ a{color:inherit}
 .mode button:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
 body.duo .g-only{display:none}body:not(.duo) .d-only{display:none}
 .duo-win{margin-top:14px;border-left-color:var(--raft)}
+.hg>summary{list-style:none;cursor:pointer}.hg>summary::-webkit-details-marker{display:none}
+.hg>summary .lane b::before{content:"▸ ";color:var(--mut)}.hg[open]>summary .lane b::before{content:"▾ "}
+.hg>summary .lane b small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+.hg .lane:not(:first-child) b{font-weight:500;font-size:12.5px;padding-left:12px}
+.lane label{display:flex;gap:6px;align-items:center;cursor:pointer}.lane label input{margin:0;width:16px;height:16px;flex:none;accent-color:var(--pine)}
+.lane em{font-style:normal;color:var(--raft)}
+.lane label .sub{display:block;font-size:10.5px;font-weight:400;color:var(--mut)}
+.lane label{flex-wrap:wrap}
+.lane.heat .track{background:transparent}
 .gal{position:relative;background:#0d5f61}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:16/9}
 .strip::-webkit-scrollbar{display:none}
@@ -316,9 +325,10 @@ body.duo .g-only{display:none}body:not(.duo) .d-only{display:none}
 </style>
 <section id="kalender"><div class="in">
 <h2>Ferienkalender 2027</h2>
-<p class="lead">Wann sind die Parks voll? Schulferien in NRW, den Niederlanden und Flandern auf einen Blick – und darunter die Zeiträume, in denen nirgends Ferien sind. Für die französischen Parks zusätzlich die französischen Schulferien prüfen, für Nordborg die dänischen.</p>
+<p class="lead">Wann sind die Parks voll? Schulferien in allen 16 Bundesländern, den Niederlanden, Belgien, Frankreich, Luxemburg und Dänemark. Ein Land antippen klappt seine Regionen auf. Mit dem Häkchen legt ihr fest, welche Regionen für die freien Fenster zählen. Standard: NRW, die Niederlande und Flandern, also die Gäste der Parks in eurer Nähe.</p>
 <div class="lanes" id="lanes"></div>
 <h3 style="font-size:24px;margin-top:28px">Freie Fenster ab einer Woche</h3>
+<p class="note" id="wcount" style="font-size:14px;color:var(--mut);margin:-4px 0 10px"></p>
 <div class="wins" id="wins"></div>
 <div class="win d-only duo-win" id="duoDec"></div>
 <p class="feast" id="feast"></p>
@@ -361,7 +371,7 @@ footer code{font-size:13px}
 <footer><div class="in">
 <div class="app" id="app" hidden><div><h3>Als App aufs Handy</h3><p id="appTxt">Im Browser-Menü „App installieren“ oder „Zum Startbildschirm“ wählen. Danach funktioniert die Seite auch offline.</p></div><button type="button" class="btn fill" id="appBtn" hidden>Installieren</button></div>
 <h3 style="font-size:20px;color:var(--ink)">Quellen</h3>
-<p>Sterne und Noten sind unsere eigene Einschätzung, keine offiziellen Bewertungen. Fahrzeiten ohne Stau geschätzt. Gästenoten von Parkvakanties.nl (1–10): Dort liegen alle Center Parcs nur zwischen 5,4 und 6,1. Restaurants laut den Parkseiten von Center Parcs (Stand Herbst 2026), die Auswahl ändert sich laufend. Stand: Dezember 2026.</p>
+<p>Sterne und Noten sind unsere eigene Einschätzung, keine offiziellen Bewertungen. Fahrzeiten ohne Stau per OpenStreetMap-Routing (OSRM) ab Leverkusen. Unterkunftszahlen laut Center Parcs Meetings &amp; Events. Gästenoten von Parkvakanties.nl (1–10): Dort liegen alle Center Parcs nur zwischen 5,4 und 6,1. Restaurants laut den Parkseiten von Center Parcs (Stand Herbst 2026), die Auswahl ändert sich laufend. Stand: Dezember 2026.</p>
 <ul>
 <li><a href="https://www.reischeck.nl/mooiste-zwembaden-met-wildwaterbaan/">reischeck.nl – Zwembaden met wildwaterbaan</a></li>
 <li><a href="https://www.parkvakanties.nl/blog/algemeen/vakantiepark-met-wildwaterbaan-14x-de-allerleukste/">parkvakanties.nl – Vakantieparken met wildwaterbaan</a>, Videos und Gästebewertungen</li>
@@ -369,6 +379,7 @@ footer code{font-size:13px}
 <li><a href="https://www.centerparcs.de/">centerparcs.de</a> – Parkseiten, Restaurants und Parkpläne</li>
 <li>Supermärkte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL), Stand Dezember 2026, Entfernungen als Luftlinie</li>
 <li>Fotos: <a href="https://commons.wikimedia.org/">Wikimedia Commons</a>; Urheber und Lizenz stehen an jedem Bild und führen zur Dateiseite</li>
+<li>Ferien: <a href="https://www.schulferien.org/">schulferien.org</a> (alle Bundesländer), <a href="https://www.education.gouv.fr/">education.gouv.fr</a> (Frankreich), <a href="https://gallilex.cfwb.be/">gallilex.cfwb.be</a> (Wallonie-Brüssel), <a href="https://men.public.lu/">men.public.lu</a> (Luxemburg), <a href="https://sonderborgkommune.dk/">sonderborgkommune.dk</a> (Dänemark)</li>
 <li><a href="https://www.schulministerium.nrw/ferienordnung-fuer-nordrhein-westfalen-fuer-die-schuljahre-bis-202930">Schulministerium NRW</a>, <a href="https://www.rijksoverheid.nl/onderwerpen/schoolvakanties/overzicht-schoolvakanties-per-schooljaar/overzicht-schoolvakanties-2026-2027">Rijksoverheid</a>, <a href="https://www.vlaanderen.be/onderwijs-en-vorming/wat-mag-en-moet-op-school/schoolvakanties-vrije-dagen-en-afwezigheden/schoolvakanties">Vlaanderen.be</a> – Schulferien</li>
 <li>happycow.net, touristik-aktuell.de, mydealz.de, urlaubspiraten.de, tui.nl</li>
 </ul>

@@ -20,7 +20,7 @@ window.PARKS = [
  v:'Der nächste Park mit echter Wildwasserbahn, eher entspannt als steil. Häuser renoviert, aber schwach bewertet.',
  ww:'Draußen, Stromschnellen zwischen Palmen; nicht als schnell beschrieben, Länge unbekannt. Dazu eine 103 m lange Rutsche vom Dach.',
  h:'Normale Premium und VIP; ein VIP-Typ mit rund 103 m² und Kamin. Besondere Häuser (Pony, Baby, Hund) nur für 4–5.',
- p:['Kürzeste Anfahrt','Entspannte Bahn','Alle Cottages renoviert'],cn:['Häuser mit 4,8/10 bewertet','Kaum besondere 6er-Häuser'],
+ p:['Nur 1:25 h Fahrt','Entspannte Bahn','Alle Cottages renoviert'],cn:['Häuser mit 4,8/10 bewertet','Kaum besondere 6er-Häuser'],
  t:'November, Mitte Januar, Anfang März',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €',
  food:[['Evergreenz','Buffet (Frühstück und Abend)'],['Fuego','Grill: Fisch, Fleisch, Veggie-Gerichte','v'],['Nonna\'s','Italienisch: Pasta und Pizza','p'],['Grand Café','Café: Kaffee, Lunch, Abendessen'],['Frites Affairs','Pommes, Burger, Snacks'],['Grabber Joe\'s','Sandwiches und Paninis im Bad']],
  foodNote:'Pizza-Lieferung ins Haus möglich.'},
@@ -29,7 +29,7 @@ window.PARKS = [
  v:'Der Park für Tunnel-Fans: lange Wildwasserbahn plus „Turbo Tunnel“. Häuser nur teils renoviert, lange Fahrt.',
  ww:'125 m, teils draußen. Turbo Tunnel: Reifenrutsche durch einen langen, kurvigen, teils dunklen Tunnel (eher schnell).',
  h:'Lodge-Zelte für 4–6 mit 3 Schlafzimmern und Bad; über 120 VIP-Häuser mit Kamin, Sauna und Whirlpool-Wanne.',
- p:['Lange Bahn plus Tunnel','Strand in der Nähe','Lodge-Zelt mit 3 Zimmern'],cn:['3 h Fahrt','Renovierung nur teilweise'],
+ p:['Lange Bahn plus Tunnel','Strand in der Nähe','Lodge-Zelt mit 3 Zimmern'],cn:['3:40 h Fahrt','Renovierung nur teilweise'],
  t:'Mitte September bis Anfang Oktober, Juni',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.100 €',
  food:[['Evergreenz','Buffet (Frühstück und Abend)'],['The Grill','Steakhouse: Steaks, Spareribs, Grillplatten','m'],['Nonna\'s','Italienisch: Pasta und Pizza','p'],['Grand Café','Café: Kaffee, Lunch, Abendessen'],['Frites Affairs','Pommes, Burger, Snacks'],['Grabber Joe\'s','Sandwiches und Paninis im Bad'],['Factory Café','Snacks und Getränke']],
  foodNote:'Lieferservice ins Haus, auch mit Grill-, Fondue- und Pierrade-Sets.'},
@@ -80,10 +80,10 @@ window.PARKS = [
  foodNote:'Insgesamt 10 Restaurants und Bars, dazu dreimal pro Woche ein Bauernmarkt.'},
 {id:'eifel',n:'Park Eifel',c:'DE',loc:'Gunderath, Vulkaneifel',d:'1:15 h',s:[1,3,5,4,5,4,4],g:'–',pr:'€',pf:.85,kt:2.3,scene:'hills',
  url:CP+'deutschland/fp_HE_ferienpark-park-eifel',vid:null,
- v:'Am nächsten, modernste Häuser, vegane Gerichte. Keine Wildwasserbahn, aber ideal für ein Spiele-Wochenende.',
+ v:'Nah (1:30 h), modernste Häuser, vegane Gerichte. Keine Wildwasserbahn, aber ideal für ein Spiele-Wochenende.',
  ww:'Keine Wildwasserbahn gefunden; Aqua-Racer-Rutsche und Wasserspielplatz.',
  h:'2023 komplett erneuert; neue VIP-Häuser (2025) für 6 mit 4,20 m Deckenhöhe.',
- p:['Kürzeste Anfahrt','Neue VIP-Häuser','Vegan im Market Café'],cn:['Keine Wildwasserbahn','Wenig Restaurants'],
+ p:['Nur 1:30 h Fahrt','Neue VIP-Häuser','Vegan im Market Café'],cn:['Keine Wildwasserbahn','Wenig Restaurants'],
  t:'Spontan im November oder Januar',e:'4 N. ca. 400–650 €, 7 N. ca. 600–1.000 €; Aktion 7 N. 376 €',
  food:[['Market Restaurant','Buffet, abends regional oder international'],['Market Café','Regionale Weine; laut HappyCow vegane Pasta, Pizza und Dessert','v'],['Aqua Café','Burger, Snacks, Salate'],['BALUBA Bar','Snacks und Pfannkuchen'],['Family Bar','Burger, Pommes (April–Oktober)']],
  foodNote:''},
@@ -136,10 +136,34 @@ window.PARKS = [
 
 // Schulferien und Feiertage 2027 (erster und letzter Tag, jeweils einschließlich)
 window.HOLIDAYS = [
- {k:'nrw',name:'NRW',col:'#ff6b57',r:[['2027-01-01','2027-01-06'],['2027-03-22','2027-04-03'],['2027-05-18','2027-05-18'],['2027-07-19','2027-08-31'],['2027-10-23','2027-11-06'],['2027-12-24','2027-12-31']]},
- {k:'nl',name:'Niederlande',col:'#f2a541',r:[['2027-01-01','2027-01-03'],['2027-02-13','2027-02-28'],['2027-04-24','2027-05-02'],['2027-07-10','2027-09-05'],['2027-10-16','2027-10-31'],['2027-12-25','2027-12-31']]},
- {k:'be',name:'Belgien (Flandern)',col:'#b58cd8',r:[['2027-01-01','2027-01-03'],['2027-02-08','2027-02-14'],['2027-03-29','2027-04-11'],['2027-05-06','2027-05-07'],['2027-05-17','2027-05-17'],['2027-07-01','2027-08-31'],['2027-11-01','2027-11-07'],['2027-12-27','2027-12-31']]}
+ {k:'nw',name:'Nordrhein-Westfalen',grp:'DE',col:'#ff6b57',on:true,r:[['2027-01-01','2027-01-06'],['2027-03-22','2027-04-03'],['2027-05-18','2027-05-18'],['2027-07-19','2027-08-31'],['2027-10-23','2027-11-06'],['2027-12-24','2027-12-31']]},
+ {k:'bw',name:'Baden-Württemberg',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-09'],['2027-03-25','2027-03-25'],['2027-03-30','2027-04-03'],['2027-05-18','2027-05-29'],['2027-07-29','2027-09-11'],['2027-11-02','2027-11-06'],['2027-12-23','2027-12-31']]},
+ {k:'by',name:'Bayern',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-08'],['2027-02-08','2027-02-12'],['2027-03-22','2027-04-02'],['2027-05-18','2027-05-28'],['2027-08-02','2027-09-13'],['2027-11-02','2027-11-05'],['2027-11-17','2027-11-17'],['2027-12-24','2027-12-31']]},
+ {k:'be',name:'Berlin',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-02'],['2027-02-01','2027-02-06'],['2027-03-22','2027-04-02'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-19'],['2027-07-01','2027-08-14'],['2027-10-11','2027-10-23'],['2027-12-22','2027-12-31']]},
+ {k:'bb',name:'Brandenburg',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-02'],['2027-02-01','2027-02-06'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-01','2027-08-14'],['2027-10-11','2027-10-23'],['2027-12-23','2027-12-31']]},
+ {k:'hb',name:'Bremen',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-09'],['2027-02-01','2027-02-02'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-08','2027-08-18'],['2027-10-18','2027-10-30'],['2027-12-23','2027-12-31']]},
+ {k:'hh',name:'Hamburg',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-01'],['2027-01-29','2027-01-29'],['2027-03-01','2027-03-12'],['2027-05-07','2027-05-15'],['2027-07-01','2027-08-11'],['2027-10-11','2027-10-22'],['2027-12-20','2027-12-31']]},
+ {k:'he',name:'Hessen',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-12'],['2027-03-22','2027-04-02'],['2027-06-28','2027-08-06'],['2027-10-04','2027-10-16'],['2027-12-23','2027-12-31']]},
+ {k:'mv',name:'Mecklenburg-Vorpommern',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-02'],['2027-02-08','2027-02-19'],['2027-03-24','2027-04-02'],['2027-05-07','2027-05-07'],['2027-05-14','2027-05-18'],['2027-07-05','2027-08-14'],['2027-10-14','2027-10-23'],['2027-12-22','2027-12-31']]},
+ {k:'ni',name:'Niedersachsen',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-09'],['2027-02-01','2027-02-02'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-05-18','2027-05-18'],['2027-07-08','2027-08-18'],['2027-10-16','2027-10-30'],['2027-12-23','2027-12-31']]},
+ {k:'rp',name:'Rheinland-Pfalz',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-08'],['2027-03-22','2027-04-02'],['2027-06-28','2027-08-06'],['2027-10-04','2027-10-15'],['2027-12-23','2027-12-31']]},
+ {k:'sl',name:'Saarland',grp:'DE',col:'#ff6b57',on:false,r:[['2027-02-08','2027-02-12'],['2027-03-30','2027-04-09'],['2027-06-28','2027-08-06'],['2027-10-04','2027-10-15'],['2027-12-20','2027-12-31']]},
+ {k:'sn',name:'Sachsen',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-02'],['2027-02-08','2027-02-19'],['2027-03-26','2027-04-02'],['2027-05-07','2027-05-07'],['2027-05-15','2027-05-18'],['2027-07-10','2027-08-20'],['2027-10-11','2027-10-23'],['2027-12-23','2027-12-31']]},
+ {k:'st',name:'Sachsen-Anhalt',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-02'],['2027-02-01','2027-02-06'],['2027-03-22','2027-03-27'],['2027-05-15','2027-05-22'],['2027-07-10','2027-08-20'],['2027-10-18','2027-10-23'],['2027-12-20','2027-12-31']]},
+ {k:'sh',name:'Schleswig-Holstein',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-06'],['2027-02-01','2027-02-02'],['2027-03-30','2027-04-10'],['2027-05-07','2027-05-07'],['2027-07-03','2027-08-14'],['2027-10-11','2027-10-23'],['2027-12-23','2027-12-31']]},
+ {k:'th',name:'Thüringen',grp:'DE',col:'#ff6b57',on:false,r:[['2027-01-01','2027-01-02'],['2027-02-01','2027-02-06'],['2027-03-22','2027-04-03'],['2027-05-07','2027-05-07'],['2027-07-10','2027-08-20'],['2027-10-09','2027-10-23'],['2027-12-23','2027-12-31']]},
+ {k:'nln',name:'Region Nord',grp:'NL',col:'#f2a541',on:true,r:[['2027-01-01','2027-01-03'],['2027-02-20','2027-02-28'],['2027-04-24','2027-05-02'],['2027-07-10','2027-08-22'],['2027-10-16','2027-10-24'],['2027-12-25','2027-12-31']]},
+ {k:'nlm',name:'Region Mitte',grp:'NL',col:'#f2a541',on:true,r:[['2027-01-01','2027-01-03'],['2027-02-20','2027-02-28'],['2027-04-24','2027-05-02'],['2027-07-17','2027-08-29'],['2027-10-16','2027-10-24'],['2027-12-25','2027-12-31']]},
+ {k:'nls',name:'Region Süd',grp:'NL',col:'#f2a541',on:true,r:[['2027-01-01','2027-01-03'],['2027-02-13','2027-02-21'],['2027-04-24','2027-05-02'],['2027-07-24','2027-09-05'],['2027-10-23','2027-10-31'],['2027-12-25','2027-12-31']]},
+ {k:'vl',name:'Flandern',grp:'BE',col:'#b58cd8',on:true,r:[['2027-01-01','2027-01-03'],['2027-02-08','2027-02-14'],['2027-03-29','2027-04-11'],['2027-05-06','2027-05-07'],['2027-05-17','2027-05-17'],['2027-07-01','2027-08-31'],['2027-11-01','2027-11-07'],['2027-12-27','2027-12-31']]},
+ {k:'wb',name:'Wallonie und Brüssel',grp:'BE',col:'#b58cd8',on:false,r:[['2027-01-01','2027-01-03'],['2027-02-22','2027-02-28'],['2027-04-26','2027-05-09'],['2027-05-17','2027-05-17'],['2027-07-03','2027-08-29'],['2027-10-23','2027-11-07'],['2027-12-25','2027-12-31']],est:'Herbst und Weihnachten 2027 noch nicht amtlich'},
+ {k:'fra',name:'Zone A',sub:'u. a. Bordeaux, Lyon, Poitiers',grp:'FR',col:'#5b8def',on:false,r:[['2027-01-01','2027-01-03'],['2027-02-13','2027-02-28'],['2027-04-10','2027-04-25'],['2027-05-06','2027-05-09'],['2027-07-03','2027-08-31'],['2027-10-23','2027-11-07'],['2027-12-18','2027-12-31']]},
+ {k:'frb',name:'Zone B',sub:'u. a. Lille, Amiens, Nancy-Metz, Straßburg',grp:'FR',col:'#5b8def',on:false,r:[['2027-01-01','2027-01-03'],['2027-02-20','2027-03-07'],['2027-04-17','2027-05-02'],['2027-05-06','2027-05-09'],['2027-07-03','2027-08-31'],['2027-10-23','2027-11-07'],['2027-12-18','2027-12-31']]},
+ {k:'frc',name:'Zone C',sub:'Paris, Créteil, Versailles, Toulouse',grp:'FR',col:'#5b8def',on:false,r:[['2027-01-01','2027-01-03'],['2027-02-06','2027-02-21'],['2027-04-03','2027-04-18'],['2027-05-06','2027-05-09'],['2027-07-03','2027-08-31'],['2027-10-23','2027-11-07'],['2027-12-18','2027-12-31']]},
+ {k:'lu',name:'Luxemburg',grp:'LU',col:'#19b3b8',on:false,r:[['2027-01-01','2027-01-03'],['2027-02-06','2027-02-14'],['2027-03-27','2027-04-11'],['2027-05-29','2027-06-06'],['2027-07-16','2027-09-14'],['2027-10-30','2027-11-07'],['2027-12-18','2027-12-31']]},
+ {k:'dk',name:'Dänemark',sub:'Kommune Sønderborg',grp:'DK',col:'#d94f6b',on:false,r:[['2027-01-01','2027-01-04'],['2027-02-13','2027-02-21'],['2027-03-20','2027-03-29'],['2027-05-06','2027-05-09'],['2027-06-26','2027-08-08'],['2027-10-16','2027-10-24'],['2027-12-20','2027-12-31']],est:'Herbst und Weihnachten 2027 geschätzt; je Kommune verschieden'}
 ];
+window.HGROUPS = [['DE','Deutschland'],['NL','Niederlande'],['BE','Belgien'],['FR','Frankreich'],['LU','Luxemburg'],['DK','Dänemark']];
 window.FEAST = [['2027-01-01','Neujahr'],['2027-02-08','Rosenmontag'],['2027-03-26','Karfreitag'],['2027-03-29','Ostermontag'],['2027-05-01','1. Mai'],['2027-05-06','Christi Himmelfahrt'],['2027-05-17','Pfingstmontag'],['2027-05-27','Fronleichnam'],['2027-10-03','Tag der Deutschen Einheit'],['2027-11-01','Allerheiligen'],['2027-12-25','1. Weihnachtstag'],['2027-12-26','2. Weihnachtstag']];
 
 // ---------- Ergänzungen: Supermärkte, Fotos, Lage und Größe ----------
@@ -255,7 +279,7 @@ const MORE = [
 "ww": "Keine Wildwasserbahn und keine großen Rutschen: kleines Aqua Mundo plus Außenbad mit Infinity-Becken.",
 "h": "Exclusive- und VIP-Häuser für 2–12 direkt am See, teils mit Sauna und Bootssteg; jedes Schlafzimmer mit eigenem Bad.",
 "p": [
-"Nur 1:20 h Fahrt",
+"Nur 1:30 h Fahrt",
 "Sehr hochwertige Häuser am See",
 "Riesiges Deep-Nature-Spa"
 ],
@@ -1196,7 +1220,7 @@ const MORE = [
 "Champagne in der Nähe"
 ],
 "cn": [
-"Fast 4 h Fahrt",
+"4:35 h Fahrt",
 "VIP nur bis 4",
 "Supermarkt 10 km"
 ],
@@ -1330,7 +1354,7 @@ null,
 "Neue Premium-Häuser"
 ],
 "cn": [
-"Fast 5 h Fahrt",
+"5:20 h Fahrt",
 "Teuer",
 "Wildwasserbahn unklar"
 ],
@@ -1446,7 +1470,7 @@ null,
 "scene": "sea",
 "pr": "€€",
 "url": "danemark/fp_NO_ferienpark-nordborg-resort",
-"v": "Brandneu (Juni 2025) direkt an der Ostsee, mit Wildwasserbahn – aber 5,5 h entfernt.",
+"v": "Brandneu (Juni 2025) direkt an der Ostsee, mit Wildwasserbahn – aber über 6 h entfernt.",
 "ww": "Wildwasserbahn und mehrere Rutschen in 7.200 m² Aqua Mundo; Länge unbekannt.",
 "h": "Comfort 4–6, Premium 6–8, VIP 2–8 – alles neu im skandinavischen Design.",
 "p": [
@@ -1455,7 +1479,7 @@ null,
 "Supermärkte 1,5 km"
 ],
 "cn": [
-"5,5 h Fahrt",
+"6:20 h Fahrt",
 "Bahn noch kaum beschrieben"
 ],
 "t": "Mai/Juni, September; im Winter sehr ruhig",
@@ -1577,7 +1601,7 @@ null,
 "Paris 1,5 h"
 ],
 "cn": [
-"6 h Fahrt",
+"7 h Fahrt",
 "Fotos teils alt"
 ],
 "t": "Mai/Juni, September",
@@ -1701,7 +1725,7 @@ null,
 "Experience Factory"
 ],
 "cn": [
-"6,5 h Fahrt",
+"7:15 h Fahrt",
 "Supermarkt 8 km"
 ],
 "t": "Mai/Juni, September",
@@ -1817,7 +1841,7 @@ null,
 "8 Rutschen"
 ],
 "cn": [
-"8 h Fahrt",
+"9 h Fahrt",
 "Keine Wildwasserbahn",
 "Supermarkt 11 km"
 ],
@@ -1926,7 +1950,7 @@ null,
 "Bordeaux erreichbar"
 ],
 "cn": [
-"10,5 h Fahrt",
+"12 h Fahrt",
 "Keine Wildwasserbahn"
 ],
 "t": "Frühling und Herbst",
@@ -1996,3 +2020,32 @@ null,
 }
 ];
 MORE.forEach(p => { p.url = CP + p.url; p.food = p.food.map(f => f[2] ? f : [f[0], f[1]]); window.PARKS.push(p); });
+
+// ---------- Prüfung Dezember 2026: korrigierte und belegte Angaben ----------
+// Fahrzeiten: OpenStreetMap-Routing (OSRM) ab Leverkusen ohne Stau; Unterkünfte: offizielle Angaben von Center Parcs (Meetings & Events)
+const DRIVE = {"kempervennen": "1:50 h", "meerdal": "1:25 h", "portzelande": "3:40 h", "vossemeren": "2:10 h", "zandvoort": "3:15 h", "huttenheugte": "2:35 h", "bostalsee": "2:25 h", "allgaeu": "5:30 h", "eifel": "1:30 h", "hochsauerland": "2:10 h", "eemhof": "2:35 h", "heijderbos": "1:20 h", "bispingen": "3:45 h", "nordsee": "3:45 h", "terhills": "1:30 h", "limburgsepeel": "1:20 h", "erperheide": "1:45 h", "ardennes": "1:55 h", "parcsandur": "2:20 h", "dehaan": "3:40 h", "troisforets": "4:05 h", "ailette": "4:35 h", "villagesnature": "5:20 h", "nordborg": "6:20 h", "boisfrancs": "7:00 h", "hautsbruyeres": "7:15 h", "boisauxdaims": "8:55 h", "landes": "12:20 h"}, KM = {"kempervennen": 144, "meerdal": 118, "portzelande": 309, "vossemeren": 177, "zandvoort": 273, "huttenheugte": 243, "bostalsee": 218, "allgaeu": 549, "eifel": 122, "hochsauerland": 184, "eemhof": 220, "heijderbos": 128, "bispingen": 363, "nordsee": 350, "terhills": 126, "limburgsepeel": 112, "erperheide": 133, "ardennes": 162, "parcsandur": 232, "dehaan": 331, "troisforets": 353, "ailette": 427, "villagesnature": 488, "nordborg": 627, "boisfrancs": 620, "hautsbruyeres": 677, "boisauxdaims": 818, "landes": 1178};
+const HOUSES = {kempervennen:'743 Unterkünfte',meerdal:'619 Unterkünfte',portzelande:'705 Unterkünfte',vossemeren:'646 Cottages und 60 Hotelzimmer',zandvoort:'430 Cottages und 112 Hotelzimmer',huttenheugte:'668 Unterkünfte',bostalsee:'500 Unterkünfte',allgaeu:'1.000 Unterkünfte',eifel:'440 Unterkünfte',hochsauerland:'561 Häuser und 120 Hotelzimmer',eemhof:'806 Unterkünfte',heijderbos:'771 Unterkünfte',bispingen:'678 Cottages und 69 Hotelzimmer',nordsee:'423 Unterkünfte',terhills:'250 Cottages',limburgsepeel:'500 Unterkünfte',erperheide:'576 Cottages und 40 Apartments',ardennes:'350 Cottages',parcsandur:'301 Unterkünfte',dehaan:'517 Cottages',troisforets:'1.098 Cottages auf 435 ha',ailette:'792 Cottages auf 140 ha',villagesnature:'1.061 Cottages und Apartments',boisfrancs:'849 Cottages und 86 Hotelzimmer',hautsbruyeres:'732 Cottages auf 110 ha',boisauxdaims:'800 Cottages und 9 Baumhäuser auf 260 ha',landes:'418 Cottages'};
+const FIX = {
+ kempervennen:{ww:'Wildwasserbahn mit Innen- und Außenteil (seit 1988), Länge nicht veröffentlicht. Dazu Aqua Loop (80 m, mit Looping) und Aqua Racer (130 m, Reifenrutsche).',
+  slide:{len:null,lauf:'drinnen und draußen',tunnel:'nein',tempo:2,fit:2,also:'Aqua Loop (80 m, Looping), Aqua Racer (130 m, Reifen)',txt:'Klassische, kurvige Bahn mit Innen- und Außenteil; die Länge nennt Center Parcs nicht. Dazu die 130-m-Reifenrutsche.'}},
+ portzelande:{ww:'Wildwasserbahn mit schneller Strömung und scharfen Kurven, Länge nicht veröffentlicht. Highlight: Turbo Tunnel, eine Reifenrutsche mit Drag-Race-Start, Master-Blaster-Abschnitt und dunkler Röhre.',
+  slide:{len:null,lauf:'drinnen',tunnel:'Turbo Tunnel extra',tempo:2,fit:3,also:'Turbo Tunnel: Reifenrutsche mit Master-Blaster-Abschnitt und dunkler Röhre',txt:'Der Turbo Tunnel kommt einem langen, kurvigen Tunnel nahe – im Reifen statt im Wasserlauf.'}},
+ allgaeu:{ww:'Die längste Wildwasserbahn von Center Parcs (165 m), flott. Dazu 4 große Rutschen; insgesamt über 15 Rutschen einschließlich der Kinderrutschen.',
+  food:[['Market Restaurant','Buffet (Frühstück und Abend)'],['Südstüble','Deutsche Küche, mit Veggie-Gerichten','v'],['Oachkatzl','Regionale Küche, Fondue, vegetarische Gerichte','v'],['Alpenblick','Snacks, Kuchen, Pizza, Pasta, Cocktails','p'],['Biergarten','Terrasse mit Getränken'],['Pfannkuchenhaus','Süß und herzhaft'],['Auszeid Hüttn','Leichte Erfrischungen im Hüttenstil'],['Rocket\'s im Aqua Mundo','Burger, Snacks, Salate, Eis'],['Rockets','Burger, Pommes, Chicken, Shakes','m'],['BALUBA Bar','Snacks, Pizza, Waffeln']],
+  foodNote:'Insgesamt 10 Restaurants und Bars.'},
+ hochsauerland:{ww:'Keine Wildwasserbahn; 4 große Rutschen und ein Wasserspielplatz.',
+  food:[['Market Restaurant','Buffet (Frühstück und Abend)'],['Il Giardino','Italienisch: Antipasti, Pasta, Pizza','p'],['Harding\'s Family Grill','Steakhouse, auch Fisch','m'],['Pfannkuchenhaus','Süß und herzhaft, Waffeln'],['Aqua Café','Snacks, Burger, Salate, Eis'],['Biergarten','Süddeutsche Biergarten-Küche'],['Factory Café','Kaffee, Lunch, Abendessen']],
+  foodNote:'Pizza- und Frühstückslieferung ins Haus.',
+  slide:{len:0,lauf:'–',tunnel:'–',tempo:0,fit:0,also:'4 große Rutschen',txt:'Keine Wildwasserbahn.'}},
+ bostalsee:{ww:'Center Parcs nennt 3 große Rutschen (die längste 142 m) und einen Wasserspielplatz; ob es eine echte Wildwasserbahn gibt, ist unklar.',
+  slide:{len:null,lauf:'unklar',tunnel:'unbekannt',tempo:null,fit:1,also:'3 große Rutschen, längste 142 m',txt:'Unklar, ob es eine Wildwasserbahn gibt – vor der Buchung Video anschauen.'}},
+ nordsee:{ww:'Keine Wildwasserbahn (so habt ihr es erlebt; die Parkseite nennt auch keine). Zwei große Rutschen über mehrere Etagen.',
+  slide:{len:0,lauf:'–',tunnel:'–',tempo:0,fit:0,also:'zwei Rutschen über mehrere Etagen',txt:'Kennt ihr: keine Wildwasserbahn.'}},
+ hochsauerland_dummy:{}
+};
+const distStars = d => { const m = +d.split(':')[0] * 60 + +d.slice(-4, -2); return m <= 105 ? 5 : m <= 135 ? 4 : m <= 165 ? 3 : m <= 225 ? 2 : 1; };
+window.PARKS.forEach(p => {
+  Object.assign(p, FIX[p.id] || {});
+  if (DRIVE[p.id]) { p.d = DRIVE[p.id]; p.km = KM[p.id]; p.s[4] = distStars(p.d); }
+  if (HOUSES[p.id]) p.houses = HOUSES[p.id];
+});

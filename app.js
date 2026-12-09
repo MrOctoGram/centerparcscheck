@@ -88,7 +88,7 @@ const km = v => v === 0 ? 'direkt am Park' : `${String(v).replace('.', ',')} km`
 const fp = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_'));
 const img = (f, wd) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')) + '?width=' + wd;
 function sizeTxt(p) {
-  const n = parseInt((p.houses || '').replace(/\D+/, ' ').trim()) || 0;
+  const n = parseInt((p.houses || '').replace(/\./g, '')) || 0;
   if (/\bha\b/.test(p.houses || '')) return 'Ein weitläufiges Waldgelände: Wege ins Zentrum können lang sein, Fahrräder lohnen sich.';
   if (!p.houses) return 'Eine genaue Häuserzahl nennt Center Parcs nicht; auf dem Parkplan sieht man, wie weit die Cottages vom Zentrum entfernt liegen.';
   if (n >= 650) return 'Einer der großen Parks: vom Randcottage ins Zentrum sind es oft 15–20 Minuten zu Fuß, ein Fahrrad lohnt sich.';
@@ -259,22 +259,51 @@ const Y0 = Date.UTC(2027, 0, 1), DAYS = 365;
 const di = s => Math.round((Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - Y0) / 864e5);
 const dstr = i => { const d = new Date(Y0 + i * 864e5); return d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.'; };
 const wd = i => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(Y0 + i * 864e5).getUTCDay()];
-const busy = new Array(DAYS).fill(false);
-HOL.forEach(h => h.r.forEach(([a, b]) => { for (let i = di(a); i <= di(b); i++) busy[i] = true; }));
-[['2027-02-06', '2027-02-10'], ['2027-05-06', '2027-05-09'], ['2027-05-15', '2027-05-17'], ['2027-05-27', '2027-05-30'], ['2027-10-01', '2027-10-03']].forEach(([a, b]) => { for (let i = di(a); i <= di(b); i++) busy[i] = true; });
+const HG = window.HGROUPS;
+const BRIDGE = [['2027-02-06', '2027-02-10'], ['2027-05-06', '2027-05-09'], ['2027-05-15', '2027-05-17'], ['2027-05-27', '2027-05-30'], ['2027-10-01', '2027-10-03']];
+let hon = store.get('cphol', {}); if (!hon || typeof hon !== 'object') hon = {};
+let bridgeOn = store.get('cpbr', true) !== false;
+const openG = new Set();
+const isOn = h => hon[h.k] ?? h.on;
 const pct = i => (i / DAYS * 100).toFixed(3) + '%';
 const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-const free = []; { let s = null; for (let i = 0; i <= DAYS; i++) { if (i < DAYS && !busy[i]) { if (s === null) s = i; } else if (s !== null) { free.push([s, i - 1]); s = null; } } }
-const freeBars = free.map(([a, b]) => `<i style="left:${pct(a)};width:${pct(b - a + 1)};background:var(--pine)"></i>`).join('');
-$('lanes').innerHTML = `<div class="mon"><span></span><div>${months.map(m => `<span>${m}</span>`).join('')}</div></div>` +
-  HOL.map(h => `<div class="lane"><b>${h.name}</b><div class="track">${h.r.map(([a, b]) => `<i style="left:${pct(di(a))};width:${pct(di(b) - di(a) + 1)};background:${h.col}"></i>`).join('')}</div></div>`).join('') +
-  `<div class="lane"><b>Feiertage</b><div class="track">${FEAST.map(([d, n]) => `<span class="mk" title="${esc(n)}" style="left:${pct(di(d))}"></span>`).join('')}</div></div>` +
-  `<div class="lane"><b style="color:var(--pine)">Frei</b><div class="track">${freeBars}</div></div>`;
-$('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { const n = b - a + 1;
-  return `<div class="win"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span></div>`; }).join('');
-{ const D1 = di('2027-12-01'), win = free.find(([a, b]) => b >= D1 && a <= di('2027-12-20'));
-  $('duoDec').innerHTML = win ? `<b>Euer Dezember-Fenster 2027: ${wd(Math.max(win[0], D1))} ${dstr(Math.max(win[0], D1))} – ${wd(win[1])} ${dstr(win[1])}</b><span>Danach beginnen die Weihnachtsferien. Mitte Dezember ist es erfahrungsgemäß am leersten, und viele Parks haben dann ihr Winterprogramm.</span>` : ''; }
-$('feast').textContent = 'Als belegt gezählt: Karneval (6.–10.2.), die Wochenenden um Himmelfahrt (6.5.), Pfingsten (16./17.5.) und Fronleichnam (27.5.) sowie der 3. Oktober. Weihnachten 2027 in Flandern ist voraussichtlich ab 27.12. NRW hat zusätzlich bewegliche Ferientage, die jede Schule selbst festlegt.';
+const bars = (rs, col) => rs.map(([a, b]) => `<i style="left:${pct(di(a))};width:${pct(di(b) - di(a) + 1)};background:${col}"></i>`).join('');
+const daysOf = rs => { const d = new Array(DAYS).fill(false); rs.forEach(([a, b]) => { for (let i = di(a); i <= di(b); i++) d[i] = true; }); return d; };
+const runs = d => { const out = []; let s = null; for (let i = 0; i <= DAYS; i++) { if (i < DAYS && d[i]) { if (s === null) s = i; } else if (s !== null) { out.push([s, i - 1]); s = null; } } return out; };
+const iso = i => new Date(Y0 + i * 864e5).toISOString().slice(0, 10);
+function renderCal() {
+  const busy = new Array(DAYS).fill(false), cnt = new Array(DAYS).fill(0);
+  HOL.forEach(h => { const d = daysOf(h.r); d.forEach((v, i) => { if (v) { cnt[i]++; if (isOn(h)) busy[i] = true; } }); });
+  if (bridgeOn) daysOf(BRIDGE).forEach((v, i) => { if (v) busy[i] = true; });
+  const free = runs(busy.map(v => !v));
+  const max = HOL.length;
+  const heat = cnt.map((c, i) => c ? `<i style="left:${pct(i)};width:${pct(1)};background:var(--raft);opacity:${(0.12 + c / max * 0.88).toFixed(2)}"></i>` : '').join('');
+  const lane = (label, inner, cls = '') => `<div class="lane ${cls}"><b>${label}</b><div class="track">${inner}</div></div>`;
+  let h = `<div class="mon"><span></span><div>${months.map(m => `<span>${m}</span>`).join('')}</div></div>`;
+  h += lane('Wie viele Regionen haben Ferien?', heat, 'heat');
+  HG.forEach(([g, gname]) => {
+    const ls = HOL.filter(x => x.grp === g), col = ls[0].col;
+    const uni = runs(ls.reduce((acc, x) => { daysOf(x.r).forEach((v, i) => { if (v) acc[i] = true; }); return acc; }, new Array(DAYS).fill(false))).map(([a, b]) => [iso(a), iso(b)]);
+    const nOn = ls.filter(isOn).length;
+    h += `<details class="hg" data-g="${g}"${openG.has(g) ? ' open' : ''}><summary>${lane(`${gname}<small>${ls.length > 1 ? `${nOn} von ${ls.length} zählen` : nOn ? 'zählt' : 'zählt nicht'}</small>`, bars(uni, col))}</summary>`;
+    h += ls.map(x => lane(`<label><input type="checkbox" data-k="${x.k}"${isOn(x) ? ' checked' : ''}> ${esc(x.name)}${x.sub ? `<small class="sub">${esc(x.sub)}</small>` : ''}${x.est ? ` <em title="${esc(x.est)}">*</em>` : ''}</label>`, bars(x.r, x.col))).join('');
+    h += `</details>`;
+  });
+  h += lane(`<label><input type="checkbox" id="brOn"${bridgeOn ? ' checked' : ''}> Brückentage und Karneval</label>`, bars(BRIDGE, '#8a7f74'));
+  h += lane('Feiertage', FEAST.map(([d, n]) => `<span class="mk" title="${esc(n)}" style="left:${pct(di(d))}"></span>`).join(''));
+  h += lane('<span style="color:var(--pine)">Frei</span>', free.map(([a, b]) => `<i style="left:${pct(a)};width:${pct(b - a + 1)};background:var(--pine)"></i>`).join(''));
+  $('lanes').innerHTML = h;
+  $('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { const n = b - a + 1;
+    return `<div class="win"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span></div>`; }).join('') || '<p class="note">Mit dieser Auswahl gibt es kein freies Fenster von einer Woche.</p>';
+  const counted = HOL.filter(isOn).map(x => x.grp === 'DE' ? x.name : `${HG.find(g => g[0] === x.grp)[1]} ${x.name}`.replace('Belgien Flandern', 'Flandern'));
+  $('wcount').textContent = counted.length ? `Gezählt: ${counted.join(', ')}${bridgeOn ? ' und die Brückentage' : ''}.` : 'Keine Region ausgewählt.';
+  const D1 = di('2027-12-01'), win = free.find(([a, b]) => b >= D1 && a <= di('2027-12-20'));
+  $('duoDec').innerHTML = win ? `<b>Euer Dezember-Fenster 2027: ${wd(Math.max(win[0], D1))} ${dstr(Math.max(win[0], D1))} – ${wd(win[1])} ${dstr(win[1])}</b><span>Danach beginnen die Weihnachtsferien. Mitte Dezember ist es erfahrungsgemäß am leersten, und viele Parks haben dann ihr Winterprogramm.</span>` : '';
+}
+$('lanes').addEventListener('change', e => { const t = e.target; if (t.id === 'brOn') { bridgeOn = t.checked; store.set('cpbr', bridgeOn); } else if (t.dataset.k) { hon[t.dataset.k] = t.checked; store.set('cphol', hon); } else return; renderCal(); });
+$('lanes').addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('hg')) d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g); }, true);
+renderCal();
+$('feast').textContent = 'Brückentage: Karneval (6.–10.2.), die Wochenenden um Himmelfahrt (6.5.), Pfingsten (16./17.5.) und Fronleichnam (27.5.) sowie der 3. Oktober. Deutsche Schulen haben zusätzlich bewegliche Ferientage, die jede Schule selbst festlegt; einzelne davon sind oben schon enthalten. * = noch nicht amtlich oder geschätzt.';
 
 /* ---------- Bedienung ---------- */
 renderSlides();
