@@ -96,6 +96,8 @@ function fitOf(pid) {
   if (!ts.length) return null;
   return ts.filter(t => t.pers >= pp.pers && t.rooms >= (pp.rooms || 1));
 }
+function bestFit(pid) { const f = fitOf(pid); return f && f.length ? f.reduce((m, t) => t.h.at(-1)[1] < m.h.at(-1)[1] ? t : m) : null; }
+const bfTxt = t => `ab ${eur(t.h.at(-1)[1])} · ${esc(t.name)}, ${dd(t.h.at(-1)[3])} – ${dd(t.h.at(-1)[4])}`;
 function spark(h, w = 90, ht = 26) {
   const v = h.map(e => e[1]); if (v.length < 2) return '';
   const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
@@ -131,7 +133,7 @@ function lineChart(pts, { sel = -1, unit = '€', step = false, label = '' } = {
   const every = Math.ceil(pts.length / (W < 400 ? 5 : 9)), mi = v.indexOf(Math.min(...v));
   return `<svg class="lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
 ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="gl"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" class="ax">${Math.round(t)} ${unit}</text>`).join('')}
-<path d="${d}" fill="none" stroke="var(--riv)" stroke-width="3" stroke-linejoin="round"/>
+<defs><linearGradient id="lcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--riv)" stop-opacity=".28"/><stop offset="1" stop-color="var(--riv)" stop-opacity="0"/></linearGradient></defs><path d="${d} V${H - B} H${X(0)} Z" fill="url(#lcg)"/><path d="${d}" fill="none" stroke="var(--riv)" stroke-width="3" stroke-linejoin="round"/>
 ${pts.map((p, i) => `<g class="pt${i === sel ? ' on' : ''}${i === mi ? ' mi' : ''}" data-i="${i}"><circle cx="${X(i)}" cy="${Y(p.y)}" r="${i === sel ? 7 : 4.5}"/><rect x="${X(i) - Math.max(6, (W - L - R) / pts.length / 2)}" y="${T}" width="${Math.max(12, (W - L - R) / pts.length)}" height="${H - T - B}" fill="transparent"/><title>${esc(p.x)}: ${eur(p.y)}</title></g>`).join('')}
 ${pts.map((p, i) => (i % every === 0 && pts.length - 1 - i >= every * .6) || i === pts.length - 1 ? `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" class="ax">${esc(p.s || p.x)}</text>` : '').join('')}
 </svg>`;
@@ -221,9 +223,26 @@ function gallery(p) {
 const TEMPO = t => t == null ? 'unbekannt' : ({0:'–',1:'gemütlich',2:'flott',2.5:'flott bis schnell',3:'schnell'})[t];
 const FIT = ['passt nicht','eher nicht','ganz gut','passt gut'];
 const fitDots = f => `<span class="fit f${f}" title="${FIT[f]}">${[0,1,2].map(i => `<i class="${i < f ? 'on' : ''}"></i>`).join('')}</span>`;
+/* Bahnprofil: Länge maßstäblich (bis 200 m), Gefälle nach Tempo, Kurven nach „Passt zu uns“, dunkler Abschnitt = Tunnel */
+function slideViz(s) {
+  const W = 360, H = 130, x0 = 14, y0 = 22, sc = (W - 40) / 200;
+  const ticks = [0, 50, 100, 150, 200].map(m => `<line x1="${x0 + m * sc}" x2="${x0 + m * sc}" y1="${H - 22}" y2="${H - 17}" class="sv-t"/><text x="${x0 + m * sc}" y="${H - 5}" text-anchor="middle" class="sv-l">${m} m</text>`).join('');
+  const hb = x0 + 145 * sc, ref = `<line x1="${hb}" x2="${hb}" y1="${y0 - 8}" y2="${H - 22}" class="sv-ref"/><text x="${hb - 4}" y="${y0 - 11}" text-anchor="end" class="sv-l">Heijderbos 145 m</text>`;
+  if (s.len === 0) return `<svg class="sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Keine Wildwasserbahn"><rect x="${x0}" y="${H - 40}" width="${W - 40}" height="14" rx="7" class="sv-pool"/><text x="${W / 2}" y="${H - 52}" text-anchor="middle" class="sv-m">keine Wildwasserbahn</text>${ticks}</svg>`;
+  const known = s.len != null, len = known ? s.len : 120, end = x0 + len * sc;
+  const drop = { 0: 20, 1: 26, 2: 48, 2.5: 62, 3: 78 }[s.tempo ?? 2] ?? 48, bends = Math.max(2, (s.fit || 1) + 1);
+  let d = `M ${x0} ${y0}`; const seg = (end - x0) / bends;
+  for (let i = 0; i < bends; i++) { const xa = x0 + seg * i, xb = xa + seg, ya = y0 + drop * i / bends, yb = y0 + drop * (i + 1) / bends, amp = i % 2 ? 14 : -14;
+    d += ` C ${xa + seg * .35} ${ya + amp}, ${xb - seg * .35} ${yb - amp}, ${xb} ${yb}`; }
+  const tun = s.tunnel && !/^(nein|–|unbekannt|nicht bekannt)$/i.test(s.tunnel);
+  return `<svg class="sv${known ? '' : ' unk'}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bahnprofil: ${known ? s.len + ' Meter' : 'Länge unbekannt'}, Tempo ${TEMPO(s.tempo)}${tun ? ', mit Tunnel' : ''}">
+${ref}<path d="${d}" class="sv-sh" transform="translate(2 4)"/><path d="${d}" class="sv-w"/>${tun ? `<path d="${d}" class="sv-tun" pathLength="100" stroke-dasharray="0 35 30 100"/>` : ''}<path d="${d}" class="sv-f flow" />
+<circle cx="${end}" cy="${y0 + drop}" r="9" class="sv-pool"/>${known ? '' : `<text x="${(x0 + end) / 2}" y="${y0 + drop + 34}" text-anchor="middle" class="sv-m">Länge unbekannt</text>`}${ticks}</svg>
+<div class="svk">${tun ? '<span><i class="tun"></i>Tunnel / dunkler Abschnitt</span>' : ''}<span><i class="ref"></i>Vergleich: Het Heijderbos (euch zu steil)</span></div>`;
+}
 function slideBox(p) {
   const s = p.slide;
-  return `<dl class="sl8"><dt>Länge</dt><dd>${s.len === 0 ? 'keine Wildwasserbahn' : s.len ? s.len + ' m' : 'unbekannt'}</dd><dt>Verlauf</dt><dd>${esc(s.lauf)}</dd><dt>Tunnel</dt><dd>${esc(s.tunnel)}</dd><dt>Tempo</dt><dd>${TEMPO(s.tempo)}</dd><dt>Passt zu uns</dt><dd>${fitDots(s.fit)} ${FIT[s.fit]}</dd><dt>Außerdem</dt><dd>${esc(s.also)}</dd></dl><p class="note">${esc(s.txt)}</p>`;
+  return `${slideViz(s)}<dl class="sl8"><dt>Länge</dt><dd>${s.len === 0 ? 'keine Wildwasserbahn' : s.len ? s.len + ' m' : 'unbekannt'}</dd><dt>Verlauf</dt><dd>${esc(s.lauf)}</dd><dt>Tunnel</dt><dd>${esc(s.tunnel)}</dd><dt>Tempo</dt><dd>${TEMPO(s.tempo)}</dd><dt>Passt zu uns</dt><dd>${fitDots(s.fit)} ${FIT[s.fit]}</dd><dt>Außerdem</dt><dd>${esc(s.also)}</dd></dl><p class="note">${esc(s.txt)}</p>`;
 }
 function actBox(p) {
   const a = p.acts;
@@ -285,7 +304,7 @@ ${blk('Beste Reisezeit', `<p>${esc(p.t)}</p>`)}`,
 <div class="acts">${p.vid ? `<a class="btn fill" href="${p.vid}" target="_blank" rel="noopener">Video vom Bad</a>` : ''}<a class="btn" href="${yt}" target="_blank" rel="noopener">Bahn auf YouTube</a></div>`,
     haeuser: `<div class="blk hp">${housePrices(p)}</div>${blk('Besondere Häuser', `<p>${esc(p.h)}</p>`)}
 ${blk('Größe und Parkplan', `<p>${p.houses ? esc(p.houses) + '. ' : ''}${sizeTxt(p)}</p><p style="margin-top:8px"><a href="${p.url}/anreise" target="_blank" rel="noopener">Parkplan (PDF) auf der Anreise-Seite</a></p>`)}
-${blk('Preis-Schätzung für 6', `<p>${esc(p.e)}</p>`)}`,
+${(t => t ? blk('Günstigster Preis für euch', `<p>${bfTxt(t)} (${t.pers} Pers., ${t.rooms} Schlafzimmer, ohne Kurtaxe)</p>`) : '')(bestFit(p.id))}`,
     essen: `${blk('Restaurants', `<ul class="food">${p.food.map(f => `<li><span class="dot ${f[2] || ''}"></span><span><b>${esc(f[0])}</b> – ${esc(f[1])}</span></li>`).join('')}</ul>
 <div class="fk"><span><i class="dot v"></i>Veggie ausdrücklich</span><span><i class="dot p"></i>Pizza und Pasta</span><span><i class="dot m"></i>Für Fleischfans</span></div>
 ${p.foodNote ? `<p class="note">${esc(p.foodNote)}</p>` : ''}<p style="margin-top:8px"><a href="${p.url}/essen-geschafte" target="_blank" rel="noopener">Speisekarten auf der Parkseite</a></p>`)}
@@ -308,12 +327,28 @@ function renderDetail() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return; dtab = b.dataset.dt; renderDetail(); const s = $('detail').querySelector('.seg2'); if (s.getBoundingClientRect().top < 60) s.scrollIntoView(); });
 function renderTop3() {
   const pp = cur();
-  $('topLead').textContent = `Nach eurer Gewichtung im Profil „${pp.name}“.`;
-  $('top3').innerHTML = ranked.slice(0, 3).map(p => {
-    const f = typeof fitOf === 'function' ? fitOf(p.id) : null, best = f && f.length ? f.reduce((m, t) => t.h.at(-1)[1] < m.h.at(-1)[1] ? t : m) : null;
-    return `<a class="t3" href="#park/${p.id}"><div class="th"><span class="rk">${p.r}</span><div><h3>${esc(p.n)}</h3><div class="loc">${esc(p.loc)}</div></div>${ring(p.sc)}</div>
-<p>${esc(p.v)}</p><div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0])}</span>${best ? `<span>ab ${eur(best.h.at(-1)[1])} (${esc(best.name.replace('-Ferienhaus', ''))})</span>` : ''}${p.known ? '<span>waren wir</span>' : ''}</div><span class="go">Steckbrief ansehen →</span></a>`; }).join('');
+  $('topLead').textContent = `Nach eurer Gewichtung im Profil „${pp.name}“ – die Bahn führt von Platz 1 abwärts.`;
+  $('top3').innerHTML = `<svg class="rvsvg" aria-hidden="true"></svg>` + ranked.slice(0, 3).map(p => { const best = bestFit(p.id);
+    return `<a class="t3" href="#park/${p.id}"><div class="th"><div><h3>${esc(p.n)}</h3><div class="loc">${esc(p.loc)}</div></div>${ring(p.sc)}</div>
+<p>${esc(p.v)}</p><div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0])}</span>${best ? `<span>ab ${eur(best.h.at(-1)[1])}</span>` : ''}${p.known ? '<span>waren wir</span>' : ''}</div></a>`; }).join('');
+  requestAnimationFrame(drawSlide3);
 }
+/* Die Top 3 als Wildwasserbahn: links läuft die Bahn, an jeder Karte ein Floß mit Platzziffer */
+function drawSlide3() {
+  const box = $('top3'), svg = box && box.querySelector('.rvsvg'); if (!svg || !box.offsetHeight) return;
+  const H = box.offsetHeight, cards = [...box.querySelectorAll('.t3')], W = 64, L = 18, R = 46;
+  const ys = cards.map(c => c.offsetTop + Math.min(54, c.offsetHeight / 2));
+  let d = `M ${L} 0`, px = L, py = 0;
+  ys.forEach((y, i) => { const x = i % 2 ? R : L; d += ` C ${px} ${py + (y - py) * .55}, ${x} ${y - (y - py) * .55}, ${x} ${y}`; px = x; py = y; });
+  d += ` C ${px} ${py + 60}, ${(L + R) / 2} ${H - 40}, ${(L + R) / 2} ${H}`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="var(--rv-sh)" stroke-width="30" stroke-linecap="round" transform="translate(3 5)"/>
+<path d="${d}" fill="none" stroke="#19b3b8" stroke-width="26" stroke-linecap="round"/>
+<path d="${d}" fill="none" stroke="#7fe3e0" stroke-width="11" stroke-linecap="round" opacity=".6"/>
+<path class="flow" d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="12 40" stroke-linecap="round" opacity=".9"/>
+${ys.map((y, i) => { const x = i % 2 ? R : L; return `<circle cx="${x}" cy="${y}" r="16" fill="#ff6b57" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" fill="#fff" style="font:800 16px var(--disp),system-ui,sans-serif">${i + 1}</text>`; }).join('')}`;
+}
+new ResizeObserver(() => drawSlide3()).observe($('top3'));
 
 
 
@@ -329,7 +364,7 @@ function renderCmp() {
   box.style.setProperty('--cols', `repeat(${ps.length},minmax(0,1fr))`);
   const best = (vals, hi = true) => { const ok = vals.filter(v => v != null); const b = hi ? Math.max(...ok) : Math.min(...ok); return vals.map(v => ps.length > 1 && v === b); };
   const row = (label, cells, marks) => `<div class="lab">${label}</div><div class="row">${cells.map((c, i) => `<div class="${marks && marks[i] ? 'best' : ''}">${c}</div>`).join('')}</div>`;
-  const pp = ps.map(p => cost(p).pp);
+  const bf = ps.map(p => bestFit(p.id));
   let h = `<div class="hd">${ps.map(p => `<div>${esc(p.n)}<small>${p.c} · Platz ${p.r}${p.known ? ' · waren wir' : ''}</small></div>`).join('')}</div>`;
   h += row('Gesamtnote', ps.map(p => `<span class="big">${fmt(p.sc)}</span>`), best(ps.map(p => +p.sc.toFixed(2))));
   h += row('Fahrzeit ab Leverkusen', ps.map(p => p.d), best(ps.map(p => mins(p.d)), false));
@@ -341,7 +376,7 @@ function renderCmp() {
   h += row('Essen für Vegetarier', ps.map(p => `<span class="stars">${st(p.s[6])}</span>`), best(ps.map(p => p.s[6])));
   h += row('Supermarkt in der Nähe', ps.map(p => `<span class="stars">${st(p.s[7])}</span><br>${p.sm.slice(0, 3).map(m => `${esc(m[0])} (${km(m[2])})`).join('<br>')}`), best(ps.map(p => p.s[7])));
   h += row('Größe', ps.map(p => p.houses ? esc(p.houses) : 'keine Angabe'));
-  h += row('Preis p. P. (Premium, 4 Nächte, Schätzung)', ps.map((p, i) => eur(pp[i])), best(pp, false));
+  h += row(`Günstigster echter Preis (Haus für ${cur().pers}, ${cur().rooms} Schlafzimmer)`, bf.map(t => t ? bfTxt(t) : 'noch keine Daten'), best(bf.map(t => t ? t.h.at(-1)[1] : null), false));
   h += row('Gästenote Parkvakanties', ps.map(p => p.g), best(ps.map(p => p.g === '–' ? null : parseFloat(p.g.replace(',', '.')))));
   h += row('Beste Reisezeit', ps.map(p => esc(p.t)));
   h += row('Pro', ps.map(p => p.p.map(esc).join('<br>')));
