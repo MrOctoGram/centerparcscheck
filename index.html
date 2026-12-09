@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unser nächster Center Parcs</title>
+<meta name="description" content="14 Center Parcs im Vergleich: Wildwasserbahn, Häuser für 6, Essen für Vegetarier, Reisezeit und Preise – für unsere Pen-&-Paper-Gruppe.">
+<meta name="theme-color" content="#0b4d4f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b4d4f'/%3E%3Cpath d='M14 12c22 6 22 14 8 20s-14 14 28 20' fill='none' stroke='%237fe3e0' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* IDEA   a water-park trail map: the ranking is a wild-water river you slide down
+   COLOUR lagoon #0b4d4f, river #19b3b8, foam #7fe3e0, raft coral #ff6b57, pine #1f5b3a, white ground
+   TYPE   Rubik (rounded signage) for display, Nunito Sans for reading
+   LAYOUT mobile first: hero with the river, then ranking, park cards, travel tips; bottom tab bar on phones */
+:root{color-scheme:light dark;--disp:Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;
+--bg:light-dark(#ffffff,#071c1d);--ink:light-dark(#0f2526,#e3f3f2);--mut:light-dark(#4d6667,#97b6b5);
+--lag:#0b4d4f;--riv:#19b3b8;--foam:#7fe3e0;--raft:#ff6b57;--pine:light-dark(#1f5b3a,#5fbf8a);
+--soft:light-dark(#eaf7f6,#0e2a2b);--line:light-dark(#d3e8e6,#1d3d3e);--card:light-dark(#ffffff,#0b2324)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);font-weight:800;letter-spacing:-.015em;line-height:1.05;margin:0}
+.in{max-width:1120px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left)) 0 max(18px,env(safe-area-inset-right))}
+section{padding:48px 0}
+h2{font-size:clamp(30px,6vw,44px)}
+.lead{color:var(--mut);margin:10px 0 22px;max-width:60ch}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--raft);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* hero */
+.hero{background:linear-gradient(180deg,#0b4d4f 0%,#0d5f61 55%,#0b4d4f 100%);color:#fff;padding:calc(36px + env(safe-area-inset-top)) 0 20px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(42px,11vw,76px);max-width:9ch}
+.hero p{color:#cdeeed;max-width:34ch;margin:14px 0 0;font-size:18px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media(min-width:880px){.hgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.facts span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font-size:15px;color:#e6fbfa}
+.river{position:relative;height:560px;overflow:hidden}
+.river svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.river a{position:absolute;color:#fff;text-decoration:none;line-height:1.2;min-height:44px}
+.river a b{font-family:var(--disp);font-size:19px;display:block}
+.river a small{color:#bfe9e7;font-size:14px}
+.flow{animation:flow 2.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-60}}
+.hint{font-size:14px;color:#9fd8d6;margin:4px 0 0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="in hgrid">
+<div>
+<h1>Unser nächster Center Parcs</h1>
+<p>14 Parks, eine Frage: Wo gibt es die längste, kurvigste Wildwasserbahn – und genug Platz für unseren Spieltisch?</p>
+<div class="facts"><span>4 Personen, 3 Schlafzimmer</span><span>ab Leverkusen</span><span>Nebensaison</span><span>vegetarisch</span></div>
+</div>
+<div>
+<div class="river" id="river" aria-label="Die fünf besten Parks als Wildwasserbahn"><svg id="rsvg"></svg></div>
+<p class="hint">Die Top 5 nach unserer Gewichtung. Antippen springt zum Steckbrief.</p>
+</div>
+</div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:880px){.board{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--lag);border-color:var(--lag);color:#fff}
+.lr{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.lr .n{font-family:var(--disp);font-weight:800;font-size:22px;color:var(--riv);text-align:center}
+.lr .nm{font-weight:700;font-size:17px}
+.lr .nm small{display:block;color:var(--mut);font-weight:400;font-size:14px}
+.lr .v{font-family:var(--disp);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.lr .bar{grid-column:2/4;height:10px;border-radius:5px;background:var(--soft);display:flex;overflow:hidden}
+.lr .bar i{display:block;height:100%;transition:width .35s}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--raft);color:#fff;margin-left:6px;vertical-align:2px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:12px}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.wt{background:var(--soft);border-radius:20px;padding:20px}
+.wt summary{font-family:var(--disp);font-weight:700;font-size:20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.wt summary::-webkit-details-marker{display:none}
+.wt summary::after{content:"+";font-size:26px;color:var(--riv)}
+.wt[open] summary::after{content:"–"}
+.wt p{font-size:15px;color:var(--mut);margin:4px 0 8px}
+.wt label{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;margin:12px 0 0;font-weight:600;font-size:16px}
+.wt label output{font-family:var(--disp);color:var(--riv)}
+.wt input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--riv)}
+.wt .rs{margin-top:14px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--lag);background:transparent;cursor:pointer;font-weight:600}
+</style>
+<section id="rangliste"><div class="in">
+<h2>Die Rangliste</h2>
+<p class="lead">Gesamtnote von 0 bis 5 aus sieben Kriterien. Die Wildwasserbahn zählt am meisten. Ihr seid anderer Meinung? Gewichtung anpassen – alles sortiert sich sofort neu.</p>
+<div class="board">
+<div>
+<div class="chips" id="flt" role="group" aria-label="Filter">
+<button aria-pressed="true" data-f="all">Alle 14</button>
+<button aria-pressed="false" data-f="new">Neu für uns</button>
+<button aria-pressed="false" data-f="known">Schon besucht</button>
+<button aria-pressed="false" data-f="ww">Mit Wildwasser</button>
+</div>
+<div id="list"></div>
+<div class="leg" id="leg"></div>
+</div>
+<details class="wt" id="wt">
+<summary>Gewichtung anpassen</summary>
+<p>0 = egal, 6 = sehr wichtig. Wird auf diesem Gerät gespeichert.</p>
+<div id="sl"></div>
+<button class="rs" id="rst" type="button">Zurücksetzen</button>
+</details>
+</div>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:16px}
+.card.known{border-style:dashed}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;padding:18px 18px 12px;align-items:start}
+.ch h3{font-size:25px}
+.ch .loc{color:var(--mut);font-size:14px;margin-top:4px}
+.ring{width:64px;height:64px}
+.ring text{font-family:var(--disp);font-weight:800;font-size:19px;fill:var(--ink)}
+.vd{padding:0 18px;font-weight:600}
+.ours{margin:10px 18px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--raft) 12%,transparent);font-size:15px}
+.kp{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 0}
+.kp span{font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.card details{margin-top:12px;border-top:1px solid var(--line)}
+.card summary{cursor:pointer;list-style:none;padding:12px 18px;font-weight:700;color:var(--riv);min-height:44px;display:flex;justify-content:space-between}
+.card summary::-webkit-details-marker{display:none}
+.card summary::after{content:"Mehr";font-weight:600;color:var(--mut)}
+.card details[open] summary::after{content:"Weniger"}
+.bd{padding:0 18px 18px;display:grid;gap:12px;font-size:16px}
+.bd h4{margin:0 0 2px;font-size:15px;font-family:var(--disp);font-weight:700;color:var(--mut)}
+.bd p{margin:0}
+.stars{color:var(--riv);letter-spacing:1px;white-space:nowrap;font-size:15px}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;font-size:15px}
+.pc ul{margin:4px 0 0;padding-left:18px}
+.pc .p h4{color:var(--pine)}
+.pc .c h4{color:var(--raft)}
+@media(max-width:400px){.pc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="parks" style="background:var(--soft)"><div class="in">
+<h2>Die Parks im Detail</h2>
+<p class="lead">In der Reihenfolge der aktuellen Rangliste. Gestrichelter Rand: Da waren wir schon.</p>
+<div class="cards" id="cards"></div>
+</div></section>
+
+<style>
+.tip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.tip>div{border-radius:22px;padding:22px;background:var(--card);border:1.5px solid var(--line)}
+.tip h3{font-size:22px;margin-bottom:8px}
+.tip ul{margin:0;padding-left:18px}
+.tip li{margin:6px 0}
+.cal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:8px 0 6px}
+.cal div{text-align:center;font-size:12px;font-weight:700;padding:8px 0;border-radius:6px;color:#fff}
+.calk{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.calk span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt td,.pt th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+.pt td+td,.pt th+th{text-align:right;white-space:nowrap}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+</style>
+<section id="reise"><div class="in">
+<h2>Wann und für wie viel?</h2>
+<p class="lead">Wir nehmen uns in der Nebensaison frei. So holen wir das Meiste heraus.</p>
+<div class="tip">
+<div>
+<h3>Beste Reisezeit</h3>
+<div class="cal" id="cal"></div>
+<div class="calk"><span style="--c:var(--pine)">gut</span><span style="--c:#c9a227">geht so</span><span style="--c:var(--raft)">Ferien, teuer</span></div>
+<ul>
+<li>Mitte Januar bis Anfang Februar, Anfang März, Mitte September bis Anfang Oktober und November sind ruhig und günstig.</li>
+<li>Ferien in NRW, den Niederlanden und Belgien meiden, ebenso Brückentage um Himmelfahrt und Pfingsten.</li>
+<li>Mo–Fr ist meist deutlich günstiger als ein Wochenende.</li>
+</ul>
+</div>
+<div>
+<h3>Preise für ein 6er-Haus</h3>
+<table class="pt">
+<tr><th>Kategorie</th><th>4 Nächte</th><th>7 Nächte</th></tr>
+<tr><td>Aktion, Comfort</td><td>200–350 €</td><td>350–550 €</td></tr>
+<tr><td>Premium</td><td>450–750 €</td><td>700–1.100 €</td></tr>
+<tr><td>VIP, Hausboot, Wellness</td><td>650–1.100 €</td><td>1.000–1.700 €</td></tr>
+</table>
+<p class="note">Schätzung, keine Live-Preise. Durch vier geteilt etwa 50 bis 425 € pro Person. Belegte Beispiele: 7 Nächte Comfort im Park Eifel für 376 € plus Kurtaxe, 2 Nächte im November in De Kempervennen für 136 €. Allgäu und Zandvoort sind etwa 20–40 % teurer.</p>
+</div>
+<div>
+<h3>So buchen wir clever</h3>
+<ul>
+<li>Mindestens zwei Monate vorher buchen: zuletzt Wunschlage gratis und bis zu 30 € Aktivitäten-Guthaben.</li>
+<li>Auf Aktionen achten: „Ferienhaus-Wettrennen“, Lidl- und Aldi-Reisen, Newsletter-Rabatt.</li>
+<li>Premium oder VIP für 6 Personen nehmen: drei Schlafzimmer und ein großer Tisch.</li>
+<li>Vor dem Buchen auf der Parkseite prüfen, ob die Wildwasserbahn gewartet wird.</li>
+<li>Essen: Grand Café und Evergreenz-Buffet sind in NL und BE die sichersten Adressen, Menüs stehen in der App. Jedes Haus hat eine Küche.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<style>
+footer{padding:36px 0 calc(110px + env(safe-area-inset-bottom));font-size:14px;color:var(--mut);border-top:1px solid var(--line)}
+footer a{color:var(--ink)}
+footer ul{padding-left:18px}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:color-mix(in srgb,var(--lag) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:6px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.tabs a{flex:1;text-align:center;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:10px 4px;border-radius:999px}
+.tabs a.on{background:rgba(255,255,255,.16)}
+@media(min-width:880px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:440px}}
+</style>
+<footer><div class="in">
+<h3 style="font-size:20px;color:var(--ink)">Quellen</h3>
+<p>Sterne und Noten sind unsere eigene Einschätzung auf Basis dieser Quellen, keine offiziellen Bewertungen. Fahrzeiten ohne Stau geschätzt. Gästenoten von Parkvakanties.nl (1–10): Dort liegen alle Center Parcs nur zwischen 5,4 und 6,1. Stand: Dezember 2026.</p>
+<ul>
+<li><a href="https://www.reischeck.nl/mooiste-zwembaden-met-wildwaterbaan/">reischeck.nl – Zwembaden met wildwaterbaan</a></li>
+<li><a href="https://www.parkvakanties.nl/blog/algemeen/vakantiepark-met-wildwaterbaan-14x-de-allerleukste/">parkvakanties.nl – Vakantieparken met wildwaterbaan</a> und die Gästebewertungen der Parks</li>
+<li><a href="https://www.familienreisefieber.de/center-parcs-ferienhaeuser/">familienreisefieber.de – Vergleich der Ferienhäuser</a></li>
+<li><a href="https://www.centerparcs.be/in-en/new-standard_sck">centerparcs.be – Renovierte Parks</a></li>
+<li><a href="https://www.touristik-aktuell.de/veranstalter/center-parcs-park-eifel-mit-neuen-vip-ferienhaeusern/">touristik-aktuell.de – Neue VIP-Häuser im Park Eifel</a></li>
+<li>happycow.net, magicbreaks.co.uk, mydealz.de, urlaubspiraten.de, tui.nl</li>
+</ul>
+</div></footer>
+
+<nav class="tabs" aria-label="Abschnitte">
+<a href="#rangliste" data-s="rangliste">Rangliste</a><a href="#parks" data-s="parks">Parks</a><a href="#reise" data-s="reise">Reise</a>
+</nav>
+
+<script>
+{
+const K=['Wildwasserbahn','Aqua Mundo','Zustand Häuser','Besondere Häuser','Entfernung','Preis','Veggie-Essen'];
+const COL=['#19b3b8','#0b4d4f','#2f7f6f','#4f9e86','#7dbfa6','#a8d8c4','#cfeadd'];
+const DEF=[6,3,3,2,3,2,1];
+const P=[
+{id:'kempervennen',n:'De Kempervennen',c:'NL',loc:'Westerhoven, Nordbrabant',d:'1:50 h',s:[5,5,4,5,4,3,3],g:'6,0',pr:'€€',
+v:'Passt am besten: geschwungene Bahn statt steiler, großes Bad, die meisten besonderen Häuser für 6.',
+ww:'120 m, drinnen und draußen, durch Höhlen und Kurven, endet in einer Schikane. Dazu Aqua Loop (Looping) und Aqua Racer.',
+h:'Hausboot (4–6), Abenteuer-Haus (4–6), Eden- und Wellness-Haus mit Sauna und Whirlpool. Komplett renoviert.',
+p:['Bahn passt perfekt','Hausboot und Wellness-Haus','Unter 2 h Fahrt'],cn:['Service mittelmäßig bewertet','Hohe Preise vor Ort'],
+t:'Mitte Januar, Anfang März, Juni, Mitte September',e:'4 N. ca. 500–750 €, 7 N. ca. 750–1.150 €'},
+{id:'meerdal',n:'Het Meerdal',c:'NL',loc:'America, Nordlimburg',d:'1:30 h',s:[4,4,3,2,5,4,3],g:'5,5',pr:'€€',
+v:'Der nächste Park mit echter Wildwasserbahn, eher entspannt als steil. Häuser renoviert, aber schwach bewertet.',
+ww:'Draußen, Stromschnellen zwischen Palmen; nicht als schnell beschrieben, Länge unbekannt. Dazu eine 103 m lange Rutsche vom Dach.',
+h:'Normale Premium und VIP; ein VIP-Typ mit rund 103 m² und Kamin. Besondere Häuser (Pony, Baby, Hund) nur für 4–5.',
+p:['Kürzeste Anfahrt','Entspannte Bahn','Alle Cottages renoviert'],cn:['Häuser mit 4,8/10 bewertet','Kaum besondere 6er-Häuser'],
+t:'November, Mitte Januar, Anfang März',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €'},
+{id:'portzelande',n:'Port Zélande',c:'NL',loc:'Ouddorp, Grevelingenmeer',d:'3:00 h',s:[5,4,3,4,2,3,3],g:'5,5',pr:'€€',
+v:'Der Park für Tunnel-Fans: lange Wildwasserbahn plus „Turbo Tunnel“. Häuser nur teils renoviert, lange Fahrt.',
+ww:'125 m, teils draußen. Turbo Tunnel: Reifenrutsche durch einen langen, kurvigen, teils dunklen Tunnel (eher schnell).',
+h:'Lodge-Zelte für 4–6 mit 3 Schlafzimmern und Bad; Cottages mit Sauna. Renoviertes Haus beim Buchen erfragen.',
+p:['Lange Bahn plus Tunnel','Strand in der Nähe','Lodge-Zelt mit 3 Zimmern'],cn:['3 h Fahrt','Renovierung nur teilweise'],
+t:'Mitte September bis Anfang Oktober, Juni',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.100 €'},
+{id:'vossemeren',n:'De Vossemeren',c:'BE',loc:'Lommel, Belgisch-Limburg',d:'1:50 h',s:[3,4,4,2,4,3,3],g:'5,7',pr:'€€',
+v:'Renovierter Park an zwei Seen mit gutem Bad. Über die Wildwasserbahn ist wenig bekannt.',
+ww:'„Wild Water Rapids“ draußen mit Stromschnellen, Details unbekannt. Highlight: Monkey Splash (15 m, 30 km/h), Rafting extra.',
+h:'Renovierte Comfort, Premium und VIP, VIP mit Sauna; Naturwunder-Haus (4–6) für Familien.',
+p:['Alle Häuser renoviert','Vegetarisches vom Grill im Evergreenz'],cn:['Bahn kaum dokumentiert','Kaum besondere Häuser'],
+t:'Juni, Mitte September',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €'},
+{id:'zandvoort',n:'Park Zandvoort',c:'NL',loc:'Zandvoort, Nordholland',d:'2:50 h',s:[4,4,4,4,2,2,3],g:'5,4',pr:'€€€',
+v:'Neueste Bahn mit Licht- und Wassereffekten, Dünenhäuser. Teuer, weit und schwach bewertet.',
+ww:'116 m, neu, mit Luftblasen, Düsen, Wasserfällen und wechselnder Wassertemperatur; flott durch die Kurven.',
+h:'6er-Cottages mit 3 Schlafzimmern; BeachChilla-Dünenhaus (4–6) mit Kamin. Komplett renoviert.',
+p:['Bahn mit Effekten','BeachChilla','Strand zu Fuß'],cn:['Service 4,5/10','Teuer'],
+t:'September, Juni (ohne Rennwochenenden)',e:'4 N. ca. 550–850 €, 7 N. ca. 850–1.300 €'},
+{id:'huttenheugte',n:'De Huttenheugte',c:'NL',loc:'Dalen, Drenthe',d:'2:40 h',s:[2,3,3,2,2,4,4],g:'5,8',pr:'€€',
+v:'Bestes Essen laut Gästen, aber die Bahn gilt als sehr schnell.',
+ww:'Draußen, „razendsnel“, mündet durch einen Wasserfall ins Gebäude.',
+h:'Renovierte Premium und VIP; 5-Zimmer-VIP mit Jacuzzi; Naturwunder-Haus (4–6).',
+p:['Gastro 6,3/10, die beste','Oft günstige Aktionen'],cn:['Bahn sehr schnell','Klagen über kühles Wasser'],
+t:'Mitte Januar, Anfang März, Mitte September',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €'},
+{id:'bostalsee',n:'Park Bostalsee',c:'DE',loc:'Nohfelden, Saarland',d:'2:40 h',s:[3,3,4,3,3,3,null],g:'–',pr:'€€',
+v:'Junger Park (2013) am See mit zweistöckigen Häusern. Wildwasserbahn vorhanden, aber kaum beschrieben.',
+ww:'Wildwasserbahn vorhanden, Länge und Verlauf unbekannt; dazu Aqua Racer und Familienrutsche.',
+h:'Zweistöckige Häuser am Hang, viele mit Seeblick, bis 10 Personen.',
+p:['Seeblick','Große Häuser'],cn:['Bahn unbekannt','Kurtaxe extra'],
+t:'Mai/Juni, Herbst',e:'4 N. ca. 450–700 €, 7 N. ca. 700–1.050 € plus Kurtaxe'},
+{id:'allgaeu',n:'Park Allgäu',c:'DE',loc:'Leutkirch, Baden-Württemberg',d:'5:30 h',s:[5,5,5,5,1,2,3],g:'–',pr:'€€€',
+v:'Längste Bahn, größtes Bad, luxuriöse Häuser. Aber über 5 Stunden Fahrt: nur für eine ganze Woche.',
+ww:'„Rapid River“, 165 m: die längste bei Center Parcs. Dazu 15 Rutschen und eine Kletterwand im Bad.',
+h:'Exklusive Häuser mit Sauna und Fußbodenheizung, Wellness-Häuser mit Whirlpool.',
+p:['Längste Bahn','Bestes Bad','Luxus-Häuser'],cn:['5–6 h Fahrt','Teuer'],
+t:'Juni, September',e:'7 N. ca. 1.000–1.600 € plus Kurtaxe'},
+{id:'eifel',n:'Park Eifel',c:'DE',loc:'Gunderath, Vulkaneifel',d:'1:15 h',s:[1,3,5,4,5,4,4],g:'–',pr:'€',
+v:'Am nächsten, modernste Häuser, vegane Gerichte. Keine Wildwasserbahn, aber ideal für ein Spiele-Wochenende.',
+ww:'Keine Wildwasserbahn gefunden; neue Reifenrutsche und Wasserspielplatz.',
+h:'2023 komplett erneuert; neue VIP-Häuser (2025) für 6 mit 4,20 m Deckenhöhe.',
+p:['Kürzeste Anfahrt','Neue VIP-Häuser','Vegan im Market Café'],cn:['Keine Wildwasserbahn'],
+t:'Spontan im November oder Januar',e:'4 N. ca. 400–650 €, 7 N. ca. 600–1.000 €; Aktion 7 N. 376 €'},
+{id:'hochsauerland',n:'Park Hochsauerland',c:'DE',loc:'Medebach bei Winterberg',d:'2:00 h',s:[1,3,3,2,4,4,3],g:'–',pr:'€',
+v:'Schöne Lage zum Wandern, aber nur ein Strömungskanal statt Wildwasserbahn.',
+ww:'Strömungskanal „Wilde Welle“ und Rutsche „Sauerland Splash“ mit Lichtshow.',
+h:'Comfort, Premium und VIP, Kinderferienhäuser, Hotelzimmer.',
+p:['Günstig','Wandern'],cn:['Keine Wildwasserbahn','Ski-Wochenenden voll'],
+t:'Mai/Juni, September',e:'4 N. ca. 400–650 €, 7 N. ca. 600–1.000 € plus Kurtaxe'},
+{id:'eemhof',n:'De Eemhof',c:'NL',loc:'Zeewolde, Flevoland',d:'2:30 h',s:[4,5,3,5,3,3,2],g:'–',pr:'€€',known:1,
+v:'Eines der schönsten Bäder der Niederlande, Bahn von draußen nach drinnen. Häuser nicht im großen Renovierungsprogramm.',
+ww:'Startet im Außenbecken und führt durch Stromschnellen ins Gebäude. Dazu der Turbo Twister (154 m).',
+h:'Hausboot, Abenteuer- und Wellness-Haus.',
+p:['Top-Bad','Hausboot'],cn:['Häuser gemischt bewertet','Italiener kritisiert'],
+o:'Kennen wir schon.',t:'Mitte Januar, Anfang März',e:'4 N. ca. 450–750 €'},
+{id:'heijderbos',n:'Het Heijderbos',c:'NL',loc:'Heijen, Nordlimburg',d:'1:40 h',s:[2,5,3,4,4,3,3],g:'6,1',pr:'€€',known:1,
+v:'Bestes Gästeurteil aller Parks und ein tolles Bad, aber die Bahn war uns zu steil.',
+ww:'145 m, draußen, gilt als schnellste in den Niederlanden, mit steilen Abschnitten.',
+h:'Abenteuer- und Eden-Häuser; Gäste nennen manche Häuser veraltet.',
+p:['Gästenote 6,1','Nah'],cn:['Bahn zu steil','Häuser teils veraltet'],
+o:'Kennen wir: Die Bahn war uns zu steil.',t:'Mitte Januar, Anfang März',e:'4 N. ca. 450–700 €'},
+{id:'bispingen',n:'Bispinger Heide',c:'DE',loc:'Bispingen, Lüneburger Heide',d:'3:45 h',s:[3,4,2,5,1,3,1],g:'–',pr:'€€',known:1,
+v:'Tolle besondere Häuser, aber weit weg – und für uns abgenutzte Häuser und wenig Auswahl für Vegetarier.',
+ww:'Draußen, schnell, mit Bodenwellen und Kurven.',
+h:'Hausboot, Baumhaus, Eden- und Waldtiere-Haus. Offiziell komplett renoviert.',
+p:['Hausboote und Baumhäuser','Aqua Racer'],cn:['3:45 h Fahrt','Brauhaus: nur veggie Schnitzel'],
+o:'Hier waren wir zuletzt: Häuser etwas runtergekommen, Restaurants schwach für Vegetarier.',t:'Herbst',e:'4 N. ca. 450–700 € plus Kurtaxe'},
+{id:'nordsee',n:'Nordseeküste',c:'DE',loc:'Butjadingen',d:'3:30 h',s:[1,3,4,2,1,4,null],g:'–',pr:'€',known:1,
+v:'Schöne Häuser und ein Bad über vier Etagen, aber keine richtige Wildwasserbahn.',
+ww:'Laut Parkbeschreibung eine kurze, schnelle Bahn; für uns nicht der Rede wert.',
+h:'Ferienhäuser und Apartments.',
+p:['Schöne Häuser','Günstige Aktionen'],cn:['Keine echte Wildwasserbahn','Weit'],
+o:'Kennen wir: schöne Häuser, keine Wildwasserbahn.',t:'Herbst, Advent',e:'3 N. ab ca. 189 € (Aktion)'}
+];
+let w=DEF.slice(),f='all',ranked=[];
+try{const x=JSON.parse(localStorage.getItem('cpw'));if(Array.isArray(x)&&x.length===7)w=x.map(Number)}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=n=>n==null?'k. A.':'★'.repeat(n)+'☆'.repeat(5-n);
+const val=v=>v==null?2.5:v;
+const sw=()=>w.reduce((a,b)=>a+b,0)||1;
+const fmt=x=>x.toFixed(1).replace('.',',');
+const ring=sc=>{const r=27,C=2*Math.PI*r,len=C*sc/5;return `<svg class="ring" viewBox="0 0 64 64" aria-label="Note ${fmt(sc)} von 5"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--riv)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${len.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="39" text-anchor="middle">${fmt(sc)}</text></svg>`};
+
+document.getElementById('sl').innerHTML=K.map((k,i)=>`<label for="w${i}">${k}<output id="o${i}">${w[i]}</output><input type="range" id="w${i}" min="0" max="6" step="1" value="${w[i]}"></label>`).join('');
+document.getElementById('leg').innerHTML=K.map((k,i)=>`<span style="--c:${COL[i]}">${k}</span>`).join('');
+if(matchMedia('(min-width:880px)').matches)document.getElementById('wt').open=true;
+
+function render(){
+  const S=sw();
+  ranked=P.map(p=>({...p,sc:p.s.reduce((a,v,i)=>a+w[i]*val(v),0)/S})).sort((a,b)=>b.sc-a.sc);
+  ranked.forEach((p,i)=>p.r=i+1);
+  const vis=ranked.filter(p=>f==='all'||(f==='new'&&!p.known)||(f==='known'&&p.known)||(f==='ww'&&p.s[0]>1));
+  document.getElementById('list').innerHTML=vis.map(p=>`<a class="lr" href="#${p.id}"><span class="n">${p.r}</span><span class="nm">${esc(p.n)}${p.known?'<span class="tag">waren wir</span>':''}<small>${p.c} · ca. ${p.d}</small></span><span class="v">${fmt(p.sc)}</span><span class="bar" aria-hidden="true">${p.s.map((v,i)=>`<i style="width:${(w[i]*val(v)/S/5*100).toFixed(2)}%;background:${COL[i]}"></i>`).join('')}</span></a>`).join('');
+  document.getElementById('cards').innerHTML=vis.map(p=>`<article class="card${p.known?' known':''}" id="${p.id}">
+<div class="ch"><div><h3>${p.r}. ${esc(p.n)}</h3><div class="loc">${esc(p.loc)} (${p.c})${p.known?'<span class="tag">waren wir</span>':''}</div></div>${ring(p.sc)}</div>
+<div class="vd">${esc(p.v)}</div>${p.o?`<div class="ours">${esc(p.o)}</div>`:''}
+<div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0]).replace(/k\. A\./,'?')}</span><span>${p.pr}</span>${p.g!=='–'?`<span>Gäste ${p.g}</span>`:''}</div>
+<details><summary>Steckbrief</summary><div class="bd">
+<div><h4>Wildwasserbahn</h4><p>${esc(p.ww)}</p></div>
+<div><h4>Häuser für 6</h4><p>${esc(p.h)}</p></div>
+<div class="crit">${K.map((k,i)=>`<span>${k}</span><span class="stars">${st(p.s[i])}</span>`).join('')}</div>
+<div class="pc"><div class="p"><h4>Pro</h4><ul>${p.p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="c"><h4>Contra</h4><ul>${p.cn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+<div><h4>Beste Reisezeit</h4><p>${esc(p.t)}</p></div>
+<div><h4>Preis für 6 (Schätzung)</h4><p>${esc(p.e)}</p></div>
+</div></details></article>`).join('');
+  K.forEach((k,i)=>document.getElementById('o'+i).textContent=w[i]);
+  drawRiver();
+}
+
+const rv=document.getElementById('river'),rs=document.getElementById('rsvg');
+function drawRiver(){
+  rv.querySelectorAll('a').forEach(a=>a.remove());
+  const W=rv.clientWidth,H=rv.clientHeight,top=ranked.slice(0,5),n=top.length;
+  const L=Math.max(30,W*.07),R=Math.min(W*.3,L+150),y0=34,step=(H-80)/(n-1),lx=R+44;
+  const pts=[];let d=`M ${L} -40`;
+  for(let i=0;i<n;i++){const x=i%2?R:L,y=y0+i*step;const px=i?pts[i-1][0]:L,py=i?pts[i-1][1]:-40;d+=` C ${px} ${py+(y-py)*.55}, ${x} ${y-(y-py)*.55}, ${x} ${y}`;pts.push([x,y])}
+  const lp=pts[n-1];d+=` C ${lp[0]} ${H-20}, ${(L+R)/2} ${H-10}, ${(L+R)/2} ${H+40}`;
+  rs.innerHTML=`<path d="${d}" fill="none" stroke="#08393b" stroke-width="44" stroke-linecap="round" opacity=".5" transform="translate(4 7)"/>
+<path d="${d}" fill="none" stroke="#19b3b8" stroke-width="38" stroke-linecap="round"/>
+<path d="${d}" fill="none" stroke="#7fe3e0" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+<path class="flow" d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 46" stroke-linecap="round" opacity=".85"/>
+${pts.map((q,i)=>`<line x1="${q[0]+22}" y1="${q[1]}" x2="${lx-8}" y2="${q[1]}" stroke="#7fe3e0" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="${q[0]}" cy="${q[1]}" r="21" fill="#ff6b57" stroke="#fff" stroke-width="4"/><text x="${q[0]}" y="${q[1]+7}" text-anchor="middle" fill="#fff" style="font:800 19px Rubik,system-ui,sans-serif">${i+1}</text>`).join('')}`;
+  top.forEach((p,i)=>{const a=document.createElement('a');a.href='#'+p.id;const y=pts[i][1];
+    a.style.top=(y-22)+'px';a.style.left=lx+'px';a.style.width=(W-lx-4)+'px';
+    a.innerHTML=`<b>${esc(p.n)}</b><small>Note ${fmt(p.sc)} · ${p.d} Fahrt</small>`;rv.appendChild(a)});
+}
+const ro=new ResizeObserver(()=>{if(ranked.length)drawRiver()});ro.observe(rv);
+
+const M=[['Jan','m'],['Feb','r'],['Mär','g'],['Apr','r'],['Mai','m'],['Jun','g'],['Jul','r'],['Aug','r'],['Sep','g'],['Okt','r'],['Nov','g'],['Dez','m']];
+const MC={g:'var(--pine)',m:'#c9a227',r:'var(--raft)'};
+document.getElementById('cal').innerHTML=M.map(([m,k])=>`<div style="background:${MC[k]}">${m}</div>`).join('');
+
+document.getElementById('sl').addEventListener('input',e=>{const i=+e.target.id.slice(1);w[i]=+e.target.value;try{localStorage.setItem('cpw',JSON.stringify(w))}catch(x){}render()});
+document.getElementById('rst').addEventListener('click',()=>{w=DEF.slice();K.forEach((k,i)=>document.getElementById('w'+i).value=w[i]);try{localStorage.removeItem('cpw')}catch(x){}render()});
+document.getElementById('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.f;document.querySelectorAll('#flt button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+window.addEventListener('hashchange',()=>{const c=document.getElementById(location.hash.slice(1));const dt=c&&c.querySelector('details');if(dt)dt.open=true});
+
+const tabs=[...document.querySelectorAll('.tabs a')];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)tabs.forEach(t=>t.classList.toggle('on',t.dataset.s===en.target.id))})},{rootMargin:'-45% 0px -50% 0px'});
+['rangliste','parks','reise'].forEach(id=>io.observe(document.getElementById(id)));
+
+render();
+}
+</script>
+</body>
+</html>
