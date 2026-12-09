@@ -13,4 +13,4 @@ Preise sind Schätzungen (Stand Dezember 2026), keine Live-Preise.
 
 ## Modi
 
-Oben im Kopfbereich lässt sich zwischen „Pen-&-Paper-Gruppe“ und „Zu zweit“ umschalten. Jeder Modus hat eigene Gewichtungen; „Zu zweit“ setzt den Kostenrechner auf 2 Personen und zeigt im Kalender das Dezember-Fenster.
+Oben im Kopfbereich wählt ihr ein Reiseprofil. Vorhanden sind „Pen-&-Paper-Gruppe“ und „Zu zweit“; über „Einstellen“ lassen sich Profile ändern und neue anlegen. Ein Profil legt fest: Personen, Schlafzimmer, Vegetarier, Reisezeit, maximale Fahrzeit und ob nur Parks mit Wildwasserbahn zählen. Die Gewichtung wird pro Profil gespeichert. Das Profil steuert die Rangliste, den Kostenrechner und die freien Zeiten im Kalender. Profile liegen im Browser (localStorage) und gelten nur auf dem jeweiligen Gerät.

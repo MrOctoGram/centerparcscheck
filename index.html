@@ -43,6 +43,23 @@ a{color:inherit}
 .btn.fill{background:var(--lag);color:#fff}
 .alt{background:var(--soft)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+#pDlg{border:0;border-radius:20px;padding:0;width:min(520px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+#pDlg::backdrop{background:rgba(5,30,32,.55)}
+#pForm{padding:20px 20px 16px;display:grid;gap:14px}
+#pForm h2{margin:0;font-size:22px}
+#pForm .two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#pForm label{display:grid;gap:6px;font-weight:600;font-size:15px}
+#pForm input[type=text],#pForm input[type=number],#pForm select,#pForm textarea{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:8px 12px;font:inherit;font-size:16px;width:100%}
+#pForm textarea{min-height:70px;resize:vertical}
+#pForm .ck{display:flex;align-items:center;gap:10px;font-weight:600}
+#pForm .ck input{width:22px;height:22px}
+#pForm .act{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#pForm .act .l{margin-right:auto;display:flex;gap:8px;flex-wrap:wrap}
+#pForm button{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#pForm button.pri{background:var(--lag);border-color:var(--lag);color:#fff}
+#pForm button.del{color:var(--raft)}
+#pErr{color:var(--raft);font-weight:600;margin:0}
+.pout{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--raft) 12%,transparent);font-size:15px}
 </style>
 </head>
 <body>
@@ -67,12 +84,10 @@ a{color:inherit}
 <header class="hero">
 <div class="in hgrid">
 <div>
-<div class="mode" id="mode" role="group" aria-label="Wer fährt mit?"><button type="button" data-m="group" aria-pressed="true">Pen-&amp;-Paper-Gruppe</button><button type="button" data-m="duo" aria-pressed="false">Zu zweit</button></div>
+<div class="mode" id="mode" role="group" aria-label="Reiseprofil"></div>
 <h1>Unser nächster Center Parcs</h1>
-<p class="g-only">28 Parks, eine Frage: Wo gibt es die längste, kurvigste Wildwasserbahn – und genug Platz für unseren Spieltisch?</p>
-<p class="d-only">Weihnachtsurlaub zu zweit: ruhige Parks im Dezember, schöne Häuser, gutes Essen – die Rutsche ist Nebensache.</p>
-<div class="facts g-only"><span>4 Personen, 3 Schlafzimmer</span><span>ab Leverkusen</span><span>Nebensaison</span><span>2 Veggies, 2 nicht</span></div>
-<div class="facts d-only"><span>2 Personen</span><span>ab Leverkusen</span><span>Mitte Dezember</span><span>beide vegetarisch</span></div>
+<p id="pIntro"></p>
+<div class="facts" id="pFacts"></div>
 </div>
 <div>
 <div class="river" id="river" aria-label="Die fünf besten Parks als Wildwasserbahn"><svg id="rsvg"></svg></div>
@@ -109,6 +124,7 @@ a{color:inherit}
 <p class="lead">Gesamtnote von 0 bis 5 aus sieben Kriterien. Die Wildwasserbahn zählt am meisten. Ihr seid anderer Meinung? Gewichtung anpassen – alles sortiert sich sofort neu.</p>
 <div class="board">
 <div>
+<p class="pout" id="pOut" hidden></p>
 <div class="chips" id="flt" role="group" aria-label="Filter">
 <button aria-pressed="true" data-f="all">Alle 14</button>
 <button aria-pressed="false" data-f="new">Neu für uns</button>
@@ -209,11 +225,11 @@ a{color:inherit}
 #wxm{margin:4px 0 12px}
 .app{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--riv) 14%,transparent);margin-bottom:22px}
 .app h3{font-size:18px;color:var(--ink);margin:0 0 4px}.app p{margin:0}
-.mode{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;margin-bottom:14px}
+.mode{display:inline-flex;flex-wrap:wrap;max-width:100%;background:rgba(255,255,255,.12);border-radius:24px;padding:4px;margin-bottom:14px}
 .mode button{min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:#e6fbfa;font-weight:700;font-size:15px;cursor:pointer}
 .mode button[aria-pressed=true]{background:#fff;color:var(--lag)}
+.mode .pe{color:var(--foam);text-decoration:underline;text-underline-offset:3px}
 .mode button:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
-body.duo .g-only{display:none}body:not(.duo) .d-only{display:none}
 .duo-win{margin-top:14px;border-left-color:var(--raft)}
 .hg>summary{list-style:none;cursor:pointer}.hg>summary::-webkit-details-marker{display:none}
 .hg>summary .lane b::before{content:"▸ ";color:var(--mut)}.hg[open]>summary .lane b::before{content:"▾ "}
@@ -286,7 +302,7 @@ body.duo .g-only{display:none}body:not(.duo) .d-only{display:none}
 <div class="lbl">Zeitraum<div class="seg" id="cSeason"></div></div>
 <div class="lbl">Aufenthalt<div class="seg" id="cStay"></div></div>
 <div class="two">
-<label for="cPers">Personen<input id="cPers" type="number" min="1" max="8" value="4" inputmode="numeric"></label>
+<label for="cPers">Personen<input id="cPers" type="number" min="1" max="12" value="4" inputmode="numeric"></label>
 <label for="cExtra">Extras gesamt (€)<input id="cExtra" type="number" min="0" step="10" value="0" inputmode="numeric"></label>
 </div>
 </div>
@@ -330,7 +346,7 @@ body.duo .g-only{display:none}body:not(.duo) .d-only{display:none}
 <h3 style="font-size:24px;margin-top:28px">Freie Fenster ab einer Woche</h3>
 <p class="note" id="wcount" style="font-size:14px;color:var(--mut);margin:-4px 0 10px"></p>
 <div class="wins" id="wins"></div>
-<div class="win d-only duo-win" id="duoDec"></div>
+<div class="win duo-win" id="duoDec" hidden></div>
 <p class="feast" id="feast"></p>
 <h3 style="font-size:24px;margin-top:28px">Wetter in der Nebensaison</h3>
 <p class="lead">Durchschnitt der Jahre 2021–2025: Höchstwert am Tag, Tiefstwert in der Nacht und Tage mit mindestens 1 mm Regen pro Monat.</p>
@@ -390,6 +406,19 @@ footer code{font-size:13px}
 <a href="#rangliste" data-s="rangliste">Ranking</a><a href="#vergleich" data-s="vergleich">Vergleich</a><a href="#parks" data-s="parks">Parks</a><a href="#kosten" data-s="kosten">Kosten</a><a href="#kalender" data-s="kalender">Kalender</a>
 </nav>
 
+<dialog id="pDlg" aria-labelledby="pTitle"><form id="pForm" novalidate>
+<h2 id="pTitle">Profil einstellen</h2>
+<p class="note" style="margin:0">Ein Profil merkt sich, wer mitfährt und was euch wichtig ist. Die Gewichtung stellt ihr in der Rangliste ein; sie wird pro Profil gespeichert.</p>
+<label>Name<input type="text" name="pfName" maxlength="40" placeholder="z. B. Familie"></label>
+<div class="two"><label>Personen<input type="number" name="pfPers" min="1" max="12" inputmode="numeric"></label><label>Schlafzimmer<input type="number" name="pfRooms" min="1" max="6" inputmode="numeric"></label><label>Davon veggie<input type="number" name="pfVeg" min="0" max="12" inputmode="numeric"></label></div>
+<label>Reisezeit<select name="pfTime" id="pfTime"></select></label>
+<label>Maximale Fahrzeit ab Leverkusen<select name="pfMax" id="pfMax"></select></label>
+<label class="ck"><input type="checkbox" name="pfWw"> Nur Parks mit Wildwasserbahn zeigen</label>
+<label>Kurzbeschreibung (optional)<textarea name="pfIntro" maxlength="200" placeholder="Worum geht es bei dieser Reise?"></textarea></label>
+<p id="pErr" role="alert"></p>
+<div class="act"><span class="l"><button type="button" id="pNew">Neues Profil</button><button type="button" class="del" id="pDel">Profil löschen</button></span><button type="button" id="pCancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
+<p class="note" style="margin:0"><button type="button" id="pReset" style="border:0;background:none;padding:0;min-height:0;text-decoration:underline;font-weight:400">Alle Profile auf Standard zurücksetzen</button></p>
+</form></dialog>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

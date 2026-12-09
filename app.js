@@ -12,11 +12,30 @@ const eur = x => Math.round(x).toLocaleString('de-DE') + ' €';
 const mins = d => { const [h, m] = d.replace(' h', '').split(':').map(Number); return h * 60 + m; };
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-const DEF2 = [2,3,4,2,3,3,3,2]; // Zu zweit: Häuser, Preis und Essen wichtiger als die Bahn
-let mode = store.get('cpmode', 'group') === 'duo' ? 'duo' : 'group';
-const wKey = () => mode === 'duo' ? 'cpw2' : 'cpw';
-const wDef = () => (mode === 'duo' ? DEF2 : DEF).slice();
-const loadW = () => { const v = store.get(wKey(), wDef()); return Array.isArray(v) && v.length === K.length ? v : wDef(); };
+/* ---------- Reiseprofile ---------- */
+const TIMES = [['neben','Nebensaison',[]],['winter','Januar–Februar',[1,2]],['fruehling','März–Mai',[3,4,5]],['sommer','Juni–August',[6,7,8]],['herbst','September–November',[9,10,11]],['dez','Dezember vor Weihnachten',[12]]];
+const MAXD = [[0,'egal'],[105,'bis 1:45 h'],[150,'bis 2:30 h'],[180,'bis 3 h'],[240,'bis 4 h'],[360,'bis 6 h']];
+const BUILTIN = [
+  {id:'group',name:'Pen-&-Paper-Gruppe',pers:4,rooms:3,veg:2,time:'neben',maxd:0,ww:false,w:DEF.slice(),w0:DEF.slice(),intro:'28 Parks, eine Frage: Wo gibt es die längste, kurvigste Wildwasserbahn – und genug Platz für unseren Spieltisch?'},
+  {id:'duo',name:'Zu zweit',pers:2,rooms:1,veg:2,time:'dez',maxd:0,ww:false,w:[2,3,4,2,3,3,3,2],w0:[2,3,4,2,3,3,3,2],intro:'Weihnachtsurlaub zu zweit: ruhige Parks im Dezember, schöne Häuser, gutes Essen – die Rutsche ist Nebensache.'}
+];
+const okW = v => Array.isArray(v) && v.length === K.length;
+function loadProfiles() {
+  let st = store.get('cpprof', null);
+  if (!st || !Array.isArray(st.list) || !st.list.length) {
+    const list = BUILTIN.map(b => ({ ...b, w: b.w.slice(), w0: b.w0.slice() }));
+    const g = store.get('cpw', null), d = store.get('cpw2', null);   // alte Einstellungen übernehmen
+    if (okW(g)) list[0].w = g; if (okW(d)) list[1].w = d;
+    st = { active: store.get('cpmode', 'group') === 'duo' ? 'duo' : 'group', list };
+  }
+  st.list.forEach(p => { if (!okW(p.w)) p.w = DEF.slice(); if (!okW(p.w0)) p.w0 = p.w.slice(); });
+  if (!st.list.some(p => p.id === st.active)) st.active = st.list[0].id;
+  return st;
+}
+let prof = loadProfiles();
+const cur = () => prof.list.find(p => p.id === prof.active);
+const saveProf = () => store.set('cpprof', prof);
+const loadW = () => cur().w.slice();
 let w = loadW();
 let filter = 'all', ranked = [];
 let sel = store.get('cpsel', null);
@@ -75,7 +94,12 @@ if (matchMedia('(min-width:880px)').matches) $('wt').open = true;
 function renderRank() {
   const S = sw();
   ranked = P.map(p => ({ ...p, sc: p.s.reduce((a, v, i) => a + w[i] * val(v), 0) / S })).sort((a, b) => b.sc - a.sc);
+  const pp = cur(), out = ranked.filter(p => (pp.maxd && mins(p.d) > pp.maxd) || (pp.ww && !(p.s[0] > 1)));
+  ranked = ranked.filter(p => !out.includes(p));
   ranked.forEach((p, i) => p.r = i + 1);
+  $('pOut').textContent = out.length ? `${out.length} ${out.length === 1 ? 'Park passt' : 'Parks passen'} nicht zum Profil „${pp.name}“ (${[pp.maxd ? 'Fahrt ' + MAXD.find(m => m[0] === pp.maxd)[1] : '', pp.ww ? 'nur mit Wildwasserbahn' : ''].filter(Boolean).join(', ')}) und ${out.length === 1 ? 'ist' : 'sind'} ausgeblendet.` : '';
+  $('pOut').hidden = !out.length;
+  document.querySelector('#flt [data-f=all]').textContent = `Alle ${ranked.length}`;
   const vis = ranked.filter(p => filter === 'all' || (filter === 'new' && !p.known) || (filter === 'known' && p.known) || (filter === 'ww' && p.s[0] > 1) || (filter === 'near' && mins(p.d) <= 180));
   $('list').innerHTML = vis.map(p => `<a class="lr" href="#${p.id}"><span class="n">${p.r}</span><span class="nm">${esc(p.n)}${p.known ? '<span class="tag">waren wir</span>' : ''}<small>${p.c} · ca. ${p.d}</small></span><span class="v">${fmt(p.sc)}</span><span class="bar" aria-hidden="true">${p.s.map((v, i) => `<i style="width:${(w[i] * val(v) / S / 5 * 100).toFixed(2)}%;background:${COL[i]}"></i>`).join('')}</span></a>`).join('');
   $('cards').innerHTML = vis.map(card).join('');
@@ -244,7 +268,7 @@ $('cPark').innerHTML = P.map(p => `<option value="${p.id}">${esc(p.n)}${p.known 
 seg($('cHouse'), HOUSE, 'h'); seg($('cSeason'), SEASON, 's'); seg($('cStay'), STAY, 'y');
 function calc() {
   const p = P.find(x => x.id === $('cPark').value) || P[0];
-  const pers = Math.max(1, Math.min(8, +$('cPers').value || 4)), extra = Math.max(0, +$('cExtra').value || 0);
+  const pers = Math.max(1, Math.min(12, +$("cPers").value || 4)), extra = Math.max(0, +$('cExtra').value || 0);
   const r = cost(p, cs.h, cs.s, cs.y, pers, extra);
   $('rTitle').textContent = `${p.n} · ${HOUSE[cs.h][0]} · ${STAY[cs.y][0]}`;
   $('rPP').innerHTML = `${eur(r.pp)} <small>pro Person</small>`;
@@ -297,8 +321,14 @@ function renderCal() {
     return `<div class="win"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span></div>`; }).join('') || '<p class="note">Mit dieser Auswahl gibt es kein freies Fenster von einer Woche.</p>';
   const counted = HOL.filter(isOn).map(x => x.grp === 'DE' ? x.name : `${HG.find(g => g[0] === x.grp)[1]} ${x.name}`.replace('Belgien Flandern', 'Flandern'));
   $('wcount').textContent = counted.length ? `Gezählt: ${counted.join(', ')}${bridgeOn ? ' und die Brückentage' : ''}.` : 'Keine Region ausgewählt.';
-  const D1 = di('2027-12-01'), win = free.find(([a, b]) => b >= D1 && a <= di('2027-12-20'));
-  $('duoDec').innerHTML = win ? `<b>Euer Dezember-Fenster 2027: ${wd(Math.max(win[0], D1))} ${dstr(Math.max(win[0], D1))} – ${wd(win[1])} ${dstr(win[1])}</b><span>Danach beginnen die Weihnachtsferien. Mitte Dezember ist es erfahrungsgemäß am leersten, und viele Parks haben dann ihr Winterprogramm.</span>` : '';
+  const tp = TIMES.find(t => t[0] === cur().time), M = tp[2];
+  let pw = '';
+  if (M.length) {
+    const m0 = di(`2027-${String(M[0]).padStart(2, '0')}-01`), m1 = M.at(-1) === 12 ? di('2027-12-20') : di(`2027-${String(M.at(-1) + 1).padStart(2, '0')}-01`) - 1;
+    const ws = free.map(([a, b]) => [Math.max(a, m0), Math.min(b, m1)]).filter(([a, b]) => b - a + 1 >= 4);
+    pw = ws.length ? `<b>Freie Zeiten für „${esc(cur().name)}“ (${tp[1]} 2027)</b><span>${ws.map(([a, b]) => `${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}`).join(' · ')}</span>${cur().time === 'dez' ? '<span>Danach beginnen die Weihnachtsferien. Mitte Dezember ist es erfahrungsgemäß am leersten, und viele Parks haben dann ihr Winterprogramm.</span>' : ''}` : `<b>${tp[1]} 2027: kein freies Fenster</b><span>Mit den ausgewählten Regionen liegen in dieser Zeit überall Ferien oder Brückentage.</span>`;
+  }
+  $('duoDec').innerHTML = pw; $('duoDec').hidden = !pw;
 }
 $('lanes').addEventListener('change', e => { const t = e.target; if (t.id === 'brOn') { bridgeOn = t.checked; store.set('cpbr', bridgeOn); } else if (t.dataset.k) { hon[t.dataset.k] = t.checked; store.set('cphol', hon); } else return; renderCal(); });
 $('lanes').addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('hg')) d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g); }, true);
@@ -321,18 +351,68 @@ if (!standalone) {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('appBtn').hidden = false; });
   $('appBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('appBtn').hidden = true; });
 }
-$('sl').addEventListener('input', e => { const i = +e.target.id.slice(1); w[i] = +e.target.value; store.set(wKey(), w); renderRank(); });
-$('rst').addEventListener('click', () => { w = wDef(); syncSliders(); store.set(wKey(), w); renderRank(); });
+$('sl').addEventListener('input', e => { const i = +e.target.id.slice(1); w[i] = +e.target.value; cur().w = w.slice(); saveProf(); renderRank(); });
+$('rst').addEventListener('click', () => { w = cur().w0.slice(); cur().w = w.slice(); saveProf(); syncSliders(); renderRank(); });
 function syncSliders() { K.forEach((k, i) => { $('w' + i).value = w[i]; $('o' + i).textContent = w[i]; }); }
-function applyMode(first) {
-  document.body.classList.toggle('duo', mode === 'duo');
-  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
-  if (first) return;
-  w = loadW(); syncSliders();
-  $('cPers').value = mode === 'duo' ? 2 : 4; calc(); renderRank();
+const vegTxt = p => p.veg <= 0 ? 'niemand vegetarisch' : p.veg >= p.pers ? (p.pers === 1 ? 'vegetarisch' : p.pers === 2 ? 'beide vegetarisch' : 'alle vegetarisch') : `${p.veg} vegetarisch, ${p.pers - p.veg} nicht`;
+function renderProfile() {
+  const p = cur();
+  $('mode').innerHTML = prof.list.map(x => `<button type="button" data-p="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(x.name)}</button>`).join('') + `<button type="button" class="pe" id="pEdit" aria-label="Profil einstellen">Einstellen</button>`;
+  $('pIntro').textContent = p.intro || '';
+  $('pIntro').hidden = !p.intro;
+  const f = [`${p.pers} ${p.pers === 1 ? 'Person' : 'Personen'}${p.rooms ? `, ${p.rooms} ${p.rooms === 1 ? 'Schlafzimmer' : 'Schlafzimmer'}` : ''}`, 'ab Leverkusen', TIMES.find(t => t[0] === p.time)[1], vegTxt(p)];
+  if (p.maxd) f.push('Fahrt ' + MAXD.find(m => m[0] === p.maxd)[1]);
+  if (p.ww) f.push('nur mit Wildwasserbahn');
+  $('pFacts').innerHTML = f.map(x => `<span>${esc(x)}</span>`).join('');
 }
-$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.m === mode) return; mode = b.dataset.m; store.set('cpmode', mode); applyMode(); });
-applyMode(true); if (mode === 'duo') $('cPers').value = 2;
+function applyProfile() {
+  w = loadW(); syncSliders(); renderProfile();
+  $('cPers').value = Math.min(12, cur().pers); calc(); renderRank(); renderCal();
+}
+$('mode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'pEdit') return openEditor(false);
+  if (b.dataset.p === prof.active) return;
+  prof.active = b.dataset.p; saveProf(); applyProfile();
+});
+/* Profil-Editor */
+const dlg = $('pDlg'), pf = $('pForm');
+$('pfTime').innerHTML = TIMES.map(t => `<option value="${t[0]}">${t[1]}</option>`).join('');
+$('pfMax').innerHTML = MAXD.map(m => `<option value="${m[0]}">${m[1]}</option>`).join('');
+let editNew = false;
+function openEditor(asNew) {
+  editNew = asNew;
+  const p = asNew ? { name: '', pers: 4, rooms: 2, veg: 0, time: 'neben', maxd: 0, ww: false, intro: '' } : cur();
+  $('pTitle').textContent = asNew ? 'Neues Profil' : 'Profil einstellen';
+  pf.pfName.value = p.name; pf.pfPers.value = p.pers; pf.pfRooms.value = p.rooms; pf.pfVeg.value = p.veg;
+  pf.pfTime.value = p.time; pf.pfMax.value = p.maxd; pf.pfWw.checked = !!p.ww; pf.pfIntro.value = p.intro || '';
+  $('pDel').hidden = asNew || prof.list.length < 2;
+  $('pNew').hidden = asNew;
+  $('pErr').textContent = '';
+  dlg.showModal(); if (asNew) pf.pfName.focus();
+}
+$('pNew').addEventListener('click', () => openEditor(true));
+$('pCancel').addEventListener('click', () => dlg.close());
+pf.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = pf.pfName.value.trim();
+  if (!name) { $('pErr').textContent = 'Gib dem Profil einen Namen, zum Beispiel „Familie“.'; pf.pfName.focus(); return; }
+  const pers = Math.max(1, Math.min(12, +pf.pfPers.value || 1));
+  const v = { name, pers, rooms: Math.max(1, Math.min(6, +pf.pfRooms.value || 1)), veg: Math.max(0, Math.min(pers, +pf.pfVeg.value || 0)), time: pf.pfTime.value, maxd: +pf.pfMax.value, ww: pf.pfWw.checked, intro: pf.pfIntro.value.trim() };
+  if (editNew) { const id = 'p' + Date.now().toString(36); prof.list.push({ id, ...v, w: w.slice(), w0: w.slice() }); prof.active = id; }
+  else Object.assign(cur(), v);
+  saveProf(); dlg.close(); applyProfile();
+});
+$('pDel').addEventListener('click', () => {
+  if (!confirm(`Profil „${cur().name}“ löschen?`)) return;
+  prof.list = prof.list.filter(x => x.id !== prof.active); prof.active = prof.list[0].id;
+  saveProf(); dlg.close(); applyProfile();
+});
+$('pReset').addEventListener('click', () => {
+  if (!confirm('Alle Profile auf die beiden Standardprofile zurücksetzen? Eigene Profile werden gelöscht.')) return;
+  prof = { active: 'group', list: BUILTIN.map(b => ({ ...b, w: b.w.slice(), w0: b.w0.slice() })) }; saveProf(); dlg.close(); applyProfile();
+});
+renderProfile(); $('cPers').value = Math.min(12, cur().pers);
 $('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });
 const openHash = () => { const c = document.getElementById(location.hash.slice(1)); const dt = c && c.classList.contains('card') && c.querySelector('details'); if (dt) dt.open = true; };
 window.addEventListener('hashchange', openHash);
@@ -340,6 +420,5 @@ const tabs = [...document.querySelectorAll('.tabs a')];
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.s === en.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
 ['rangliste', 'vergleich', 'parks', 'kosten', 'kalender'].forEach(id => io.observe($(id)));
 
-document.querySelector('#flt [data-f=all]').textContent = `Alle ${P.length}`;
 renderRank(); calc(); openHash();
 }
