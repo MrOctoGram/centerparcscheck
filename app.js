@@ -12,7 +12,12 @@ const eur = x => Math.round(x).toLocaleString('de-DE') + ' €';
 const mins = d => { const [h, m] = d.replace(' h', '').split(':').map(Number); return h * 60 + m; };
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-let w = store.get('cpw', DEF.slice()); if (!Array.isArray(w) || w.length !== K.length) w = DEF.slice();
+const DEF2 = [2,3,4,2,3,3,3,2]; // Zu zweit: Häuser, Preis und Essen wichtiger als die Bahn
+let mode = store.get('cpmode', 'group') === 'duo' ? 'duo' : 'group';
+const wKey = () => mode === 'duo' ? 'cpw2' : 'cpw';
+const wDef = () => (mode === 'duo' ? DEF2 : DEF).slice();
+const loadW = () => { const v = store.get(wKey(), wDef()); return Array.isArray(v) && v.length === K.length ? v : wDef(); };
+let w = loadW();
 let filter = 'all', ranked = [];
 let sel = store.get('cpsel', null);
 
@@ -71,7 +76,7 @@ function renderRank() {
   const S = sw();
   ranked = P.map(p => ({ ...p, sc: p.s.reduce((a, v, i) => a + w[i] * val(v), 0) / S })).sort((a, b) => b.sc - a.sc);
   ranked.forEach((p, i) => p.r = i + 1);
-  const vis = ranked.filter(p => filter === 'all' || (filter === 'new' && !p.known) || (filter === 'known' && p.known) || (filter === 'ww' && p.s[0] > 1));
+  const vis = ranked.filter(p => filter === 'all' || (filter === 'new' && !p.known) || (filter === 'known' && p.known) || (filter === 'ww' && p.s[0] > 1) || (filter === 'near' && mins(p.d) <= 180));
   $('list').innerHTML = vis.map(p => `<a class="lr" href="#${p.id}"><span class="n">${p.r}</span><span class="nm">${esc(p.n)}${p.known ? '<span class="tag">waren wir</span>' : ''}<small>${p.c} · ca. ${p.d}</small></span><span class="v">${fmt(p.sc)}</span><span class="bar" aria-hidden="true">${p.s.map((v, i) => `<i style="width:${(w[i] * val(v) / S / 5 * 100).toFixed(2)}%;background:${COL[i]}"></i>`).join('')}</span></a>`).join('');
   $('cards').innerHTML = vis.map(card).join('');
   K.forEach((k, i) => $('o' + i).textContent = w[i]);
@@ -84,6 +89,7 @@ const fp = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(
 const img = (f, wd) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.replace(/ /g, '_')) + '?width=' + wd;
 function sizeTxt(p) {
   const n = parseInt((p.houses || '').replace(/\D+/, ' ').trim()) || 0;
+  if (/\bha\b/.test(p.houses || '')) return 'Ein weitläufiges Waldgelände: Wege ins Zentrum können lang sein, Fahrräder lohnen sich.';
   if (!p.houses) return 'Eine genaue Häuserzahl nennt Center Parcs nicht; auf dem Parkplan sieht man, wie weit die Cottages vom Zentrum entfernt liegen.';
   if (n >= 650) return 'Einer der großen Parks: vom Randcottage ins Zentrum sind es oft 15–20 Minuten zu Fuß, ein Fahrrad lohnt sich.';
   if (n >= 450) return 'Mittelgroß: die meisten Wege ins Zentrum gehen gut zu Fuß, Fahrräder sind trotzdem bequem.';
@@ -116,7 +122,7 @@ function renderSlides() {
 
 /* ---------- Wetter (Open-Meteo, Mittel 2021–2025) ---------- */
 const MON = [[3,'März'],[4,'April'],[5,'Mai'],[6,'Juni'],[9,'Sept.'],[10,'Okt.'],[11,'Nov.']];
-let wxMonth = store.get('cpwxm', 5), wxData = store.get('cpwx1', null);
+let wxMonth = store.get('cpwxm', 5), wxData = store.get('cpwx2', null);
 function wxCompute(arr) {
   const out = {};
   arr.forEach((loc, i) => {
@@ -137,12 +143,12 @@ function renderWx() {
     return `<div class="r"><span><b>${esc(p.n)}</b><i class="bar" style="width:${Math.max(8, tx / max * 100)}%"></i></span><span>${String(tx).replace('.', ',')}°</span><span>${String(tn).replace('.', ',')}°</span><span>${r}</span></div>`; }).join('')}</div>`;
 }
 function loadWx() {
-  if (wxData && wxData[P[0].id]) return renderWx();
+  if (wxData && P.every(p => wxData[p.id])) return renderWx();
   renderWx();
   const q = `latitude=${P.map(p => p.geo[0]).join(',')}&longitude=${P.map(p => p.geo[1]).join(',')}`;
   fetch(`https://archive-api.open-meteo.com/v1/archive?${q}&start_date=2021-01-01&end_date=2025-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FBerlin`)
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { wxData = wxCompute(Array.isArray(j) ? j : [j]); store.set('cpwx1', wxData); renderWx(); })
+    .then(j => { wxData = wxCompute(Array.isArray(j) ? j : [j]); store.set('cpwx2', wxData); renderWx(); })
     .catch(() => { $('wx').innerHTML = '<p class="note">Die Wetterdaten konnten gerade nicht geladen werden. Beim nächsten Öffnen mit Internet klappt es wieder.</p>'; });
 }
 function card(p) {
@@ -266,6 +272,8 @@ $('lanes').innerHTML = `<div class="mon"><span></span><div>${months.map(m => `<s
   `<div class="lane"><b style="color:var(--pine)">Frei</b><div class="track">${freeBars}</div></div>`;
 $('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { const n = b - a + 1;
   return `<div class="win"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span></div>`; }).join('');
+{ const D1 = di('2027-12-01'), win = free.find(([a, b]) => b >= D1 && a <= di('2027-12-20'));
+  $('duoDec').innerHTML = win ? `<b>Euer Dezember-Fenster 2027: ${wd(Math.max(win[0], D1))} ${dstr(Math.max(win[0], D1))} – ${wd(win[1])} ${dstr(win[1])}</b><span>Danach beginnen die Weihnachtsferien. Mitte Dezember ist es erfahrungsgemäß am leersten, und viele Parks haben dann ihr Winterprogramm.</span>` : ''; }
 $('feast').textContent = 'Als belegt gezählt: Karneval (6.–10.2.), die Wochenenden um Himmelfahrt (6.5.), Pfingsten (16./17.5.) und Fronleichnam (27.5.) sowie der 3. Oktober. Weihnachten 2027 in Flandern ist voraussichtlich ab 27.12. NRW hat zusätzlich bewegliche Ferientage, die jede Schule selbst festlegt.';
 
 /* ---------- Bedienung ---------- */
@@ -284,8 +292,18 @@ if (!standalone) {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('appBtn').hidden = false; });
   $('appBtn').addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('appBtn').hidden = true; });
 }
-$('sl').addEventListener('input', e => { const i = +e.target.id.slice(1); w[i] = +e.target.value; store.set('cpw', w); renderRank(); });
-$('rst').addEventListener('click', () => { w = DEF.slice(); K.forEach((k, i) => $('w' + i).value = w[i]); store.set('cpw', w); renderRank(); });
+$('sl').addEventListener('input', e => { const i = +e.target.id.slice(1); w[i] = +e.target.value; store.set(wKey(), w); renderRank(); });
+$('rst').addEventListener('click', () => { w = wDef(); syncSliders(); store.set(wKey(), w); renderRank(); });
+function syncSliders() { K.forEach((k, i) => { $('w' + i).value = w[i]; $('o' + i).textContent = w[i]; }); }
+function applyMode(first) {
+  document.body.classList.toggle('duo', mode === 'duo');
+  document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  if (first) return;
+  w = loadW(); syncSliders();
+  $('cPers').value = mode === 'duo' ? 2 : 4; calc(); renderRank();
+}
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.m === mode) return; mode = b.dataset.m; store.set('cpmode', mode); applyMode(); });
+applyMode(true); if (mode === 'duo') $('cPers').value = 2;
 $('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });
 const openHash = () => { const c = document.getElementById(location.hash.slice(1)); const dt = c && c.classList.contains('card') && c.querySelector('details'); if (dt) dt.open = true; };
 window.addEventListener('hashchange', openHash);
@@ -293,5 +311,6 @@ const tabs = [...document.querySelectorAll('.tabs a')];
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.s === en.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
 ['rangliste', 'vergleich', 'parks', 'kosten', 'kalender'].forEach(id => io.observe($(id)));
 
+document.querySelector('#flt [data-f=all]').textContent = `Alle ${P.length}`;
 renderRank(); calc(); openHash();
 }

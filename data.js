@@ -226,3 +226,1773 @@ const ACT = {
  nordsee:{n:null,act:[['Geführte Wattwanderung',0]],near:['Klimahaus Bremerhaven','Marinemuseum Wilhelmshaven','Jaderpark']}
 };
 window.PARKS.forEach(p => { p.slide = SLIDE[p.id]; p.acts = ACT[p.id]; });
+
+// ---------- Weitere Parks (alle 28 Center Parcs in NL, BE, DE, FR, DK) ----------
+// Daten aus den Parkseiten von centerparcs.de (Dezember 2026); Fahrzeiten geschätzt; Supermärkte © OpenStreetMap-Mitwirkende
+const MORE = [
+{
+"id": "terhills",
+"n": "Terhills Resort",
+"c": "BE",
+"loc": "Dilsen-Stokkem, Belgisch-Limburg",
+"d": "1:20 h",
+"s": [
+1,
+2,
+5,
+5,
+5,
+1,
+3,
+4
+],
+"pf": 1.7,
+"kt": 2,
+"scene": "lake",
+"pr": "€€€",
+"url": "belgien/fp_TH_ferienpark-terhills-resort",
+"v": "Luxus-Park am See, sehr nah – aber ohne Rutschen. Häuser mit eigenem Bad pro Schlafzimmer, ideal zum Spielen.",
+"ww": "Keine Wildwasserbahn und keine großen Rutschen: kleines Aqua Mundo plus Außenbad mit Infinity-Becken.",
+"h": "Exclusive- und VIP-Häuser für 2–12 direkt am See, teils mit Sauna und Bootssteg; jedes Schlafzimmer mit eigenem Bad.",
+"p": [
+"Nur 1:20 h Fahrt",
+"Sehr hochwertige Häuser am See",
+"Riesiges Deep-Nature-Spa"
+],
+"cn": [
+"Keine Wildwasserbahn",
+"Teuer",
+"Kleiner Park, wenig Trubel"
+],
+"t": "Ganzjährig ruhig; Nebensaison deutlich günstiger",
+"houses": null,
+"food": [
+[
+"Terland",
+"Restaurant mit beheizter Seeterrasse"
+],
+[
+"Beach House",
+"Cocktails und Snacks mit Seeblick"
+]
+],
+"foodNote": "Supermarkt im Country Club; Maasmechelen Village (Outlet) direkt nebenan.",
+"geo": [
+51.0074,
+5.6885
+],
+"smNote": "Jumbo und Lidl in Eisden, knapp 3 km; ein Supermarkt im Park.",
+"img": [
+[
+"Terhills Resort 18-10-2021 12-19-17.jpg",
+"Paul Hermans",
+"CC BY-SA 4.0"
+],
+[
+"Terhills Resort 18-10-2021 12-19-21.jpg",
+"Paul Hermans",
+"CC BY-SA 4.0"
+],
+[
+"Terland Restaurant & Beach, Terhills Resort by Center Parcs, Dilsen-Stokkem, 2025.jpg",
+"DimiTalen",
+"CC0"
+]
+],
+"slide": {
+"len": 0,
+"lauf": "–",
+"tunnel": "–",
+"tempo": 0,
+"fit": 0,
+"also": "Außenbad mit Flussbecken",
+"txt": "Keine Wildwasserbahn."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"Deep Nature Spa (7.500 m²)",
+1
+],
+[
+"Action Factory und BALUBA",
+1
+],
+[
+"Wasserski und Wakeboard im Cable Park",
+0
+]
+],
+"near": [
+"Nationalpark Hoge Kempen",
+"Maasmechelen Village",
+"Maastricht",
+"Aachen"
+]
+},
+"sm": [
+[
+"Jumbo, Lidl",
+"Eisden (Maasmechelen)",
+2.8
+],
+[
+"AD Delhaize",
+"Mechelen-aan-de-Maas",
+4.7
+],
+[
+"Colruyt",
+"Opgrimbie",
+7.3
+]
+],
+"e": "4 N. ca. 800–1.200 €, 7 N. ca. 1.200–1.850 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 4
+},
+{
+"id": "limburgsepeel",
+"n": "Limburgse Peel",
+"c": "NL",
+"loc": "America, Nordlimburg",
+"d": "1:30 h",
+"s": [
+1,
+2,
+3,
+2,
+5,
+4,
+2,
+3
+],
+"pf": 0.85,
+"kt": 2,
+"scene": "forest",
+"pr": "€",
+"url": "niederlande/fp_LH_ferienpark-limburgse-peel",
+"v": "Kleiner, günstiger Waldpark neben Het Meerdal – nur eine interaktive Rutsche, keine Wildwasserbahn.",
+"ww": "Keine Wildwasserbahn; eine interaktive Rutsche und Kinderbecken.",
+"h": "Comfort-Häuser für 4–8 (z. B. 5 Pers. mit 3 Schlafzimmern), VIP nur bis 4, Hunde-Ferienhaus.",
+"p": [
+"Sehr nah",
+"Günstig",
+"Ruhig im Wald"
+],
+"cn": [
+"Keine Wildwasserbahn",
+"Kaum besondere Häuser",
+"Wenig fürs Veggie-Essen"
+],
+"t": "Nebensaison; für Rutschen-Tage nach Het Meerdal (5 Minuten)",
+"houses": null,
+"food": [
+[
+"Market Restaurant",
+"Buffet (Frühstück und Abend)"
+],
+[
+"The Grill",
+"Steakhouse, nur abends",
+"m"
+],
+[
+"Grand Café",
+"Café: Kaffee, Lunch, Abendessen"
+],
+[
+"Frites Affairs",
+"Pommes, Burger, Snacks"
+],
+[
+"Grabber Joe's",
+"Sandwiches und Paninis im Bad"
+]
+],
+"foodNote": "Daily Foodstore im Park.",
+"geo": [
+51.4485,
+5.9627
+],
+"smNote": "Lidl und Albert Heijn in Horst, gut 6 km; im Park ein teurer Daily Foodstore.",
+"img": [
+[
+"Domaine Center Parcs Limburgse Peel, America, Netherlands (Unsplash).jpg",
+"Zara Walker",
+"CC0"
+],
+[
+"Park Loohorst Limburgse Peel.jpg",
+"Justinrtw5",
+"FAL"
+],
+[
+"2007-Loohorst 001.jpg",
+"Nylezboy",
+"CC BY-SA 3.0"
+]
+],
+"imgNote": "Teils ältere Fotos aus der Loohorst-Zeit.",
+"slide": {
+"len": 0,
+"lauf": "–",
+"tunnel": "–",
+"tempo": 0,
+"fit": 0,
+"also": "interaktive Rutsche",
+"txt": "Keine Wildwasserbahn."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"Hundespielplatz und Hundeauslauf",
+0
+],
+[
+"Golf beim Kempense Golfclub",
+0
+]
+],
+"near": [
+"Mind Mystery (Escape Room)",
+"Toverland",
+"Het Meerdal nebenan",
+"Venlo"
+]
+},
+"sm": [
+[
+"Lidl, Albert Heijn",
+"Horst",
+6.2
+],
+[
+"Albert Heijn",
+"Sevenum",
+6.5
+],
+[
+"Boon's Dagmarkt (klein)",
+"Ysselsteyn",
+6.6
+],
+[
+"Jumbo, Aldi",
+"Venray-Veltum",
+7.9
+]
+],
+"e": "4 N. ca. 400–600 €, 7 N. ca. 600–950 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 3
+},
+{
+"id": "erperheide",
+"n": "Erperheide",
+"c": "BE",
+"loc": "Peer, Belgisch-Limburg",
+"d": "1:40 h",
+"s": [
+3,
+3,
+3,
+3,
+4,
+4,
+3,
+4
+],
+"pf": 0.9,
+"kt": 2,
+"scene": "forest",
+"pr": "€€",
+"url": "belgien/fp_EP_ferienpark-erperheide",
+"v": "Nah und günstig, mit Wildwasserbahn und Premium-Häusern bis 8 – aber stark auf kleine Kinder ausgerichtet.",
+"ww": "Wildwasserbahn vorhanden, Details unbekannt; dazu eine 84-m-Rutsche und das Water Playhouse.",
+"h": "Premium für 4–8 (z. B. 8 Pers., 4 Schlafzimmer, 2 Bäder, 103 m²), Pony- und Waldtiere-Häuser.",
+"p": [
+"Unter 2 h Fahrt",
+"Wildwasserbahn",
+"Supermärkte in Peer"
+],
+"cn": [
+"Sehr kinderlastig",
+"Bahn kaum beschrieben"
+],
+"t": "Nebensaison außerhalb der flämischen Ferien",
+"houses": null,
+"food": [
+[
+"Da Nonna",
+"Italienisch: Pasta und Pizza",
+"p"
+],
+[
+"Family Kitchen",
+"Buffet (Frühstück und Abend)"
+],
+[
+"Grand Café Central",
+"Café: Kaffee, Lunch, Abendessen"
+],
+[
+"Frites Affairs",
+"Pommes, Burger, Snacks"
+],
+[
+"Time Out",
+"Sportsbar"
+],
+[
+"The Pool Bar",
+"Snacks, Burger, Salate"
+]
+],
+"foodNote": "Pizza-Lieferung und Table-Cooking ins Haus.",
+"geo": [
+51.1266,
+5.5057
+],
+"smNote": "Lidl, Aldi und Spar in Peer, 2,5–3,5 km.",
+"img": [
+[
+"Erperheide - Entree plaza.jpg",
+"Joris",
+"CC BY-SA 4.0"
+],
+[
+"Erperheide - Exterieur plaza.jpg",
+"Joris",
+"CC BY-SA 4.0"
+],
+[
+"Erperheide - Indoor speeltuin 1.jpg",
+"Joris",
+"CC BY-SA 4.0"
+]
+],
+"slide": {
+"len": null,
+"lauf": "unbekannt",
+"tunnel": "unbekannt",
+"tempo": null,
+"fit": 1,
+"also": "84-m-Rutsche, Water Playhouse",
+"txt": "Bahn vorhanden, aber kaum beschrieben – vorher Video anschauen."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"BALUBA Indoor-Spielwelt (2.400 m²)",
+1
+],
+[
+"Pony-Urlaub",
+0
+],
+[
+"Naturlehrpfad",
+0
+]
+],
+"near": [
+"Nationalpark Bosland",
+"Freilichtmuseum Bokrijk",
+"Maasmechelen Village",
+"Hasselt"
+]
+},
+"sm": [
+[
+"Lidl",
+"Peer",
+2.5
+],
+[
+"Spar, Aldi, Okay",
+"Peer",
+3.3
+],
+[
+"Aldi",
+"Bree",
+6.0
+],
+[
+"Jumbo",
+"Bree",
+6.5
+]
+],
+"e": "4 N. ca. 450–650 €, 7 N. ca. 650–1.000 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 4
+},
+{
+"id": "ardennes",
+"n": "Les Ardennes",
+"c": "BE",
+"loc": "Vielsalm, Ardennen",
+"d": "1:50 h",
+"s": [
+1,
+2,
+3,
+2,
+4,
+4,
+3,
+5
+],
+"pf": 0.85,
+"kt": 2,
+"scene": "hills",
+"pr": "€",
+"url": "belgien/fp_AR_ferienpark-les-ardennes",
+"v": "Hügelpark in den Ardennen, nah und günstig – Supermärkte fast vor der Tür, aber keine Wildwasserbahn.",
+"ww": "Keine Wildwasserbahn; Duo Racer als größte Rutsche.",
+"h": "Premium-Häuser bis 18 Personen, Comfort 4–8; alle Häuser werden bis März 2027 renoviert.",
+"p": [
+"Nah",
+"Spar, Aldi, Carrefour in Vielsalm",
+"Schöne Wander-Region"
+],
+"cn": [
+"Keine Wildwasserbahn",
+"Renovierung läuft bis März 2027"
+],
+"t": "Ab Frühjahr 2027, wenn die Renovierung fertig ist",
+"houses": null,
+"food": [
+[
+"La Trattoria",
+"Italienisch",
+"p"
+],
+[
+"Tasty",
+"Buffet"
+],
+[
+"Grand Café",
+"Café"
+],
+[
+"Sports Café",
+"Sportsbar"
+],
+[
+"Frituur",
+"Pommes und Snacks"
+]
+],
+"foodNote": null,
+"geo": [
+50.2936,
+5.9129
+],
+"smNote": "Spar, Aldi und Carrefour Market in Vielsalm, 0,5–1,2 km.",
+"img": [],
+"slide": {
+"len": 0,
+"lauf": "–",
+"tunnel": "–",
+"tempo": 0,
+"fit": 0,
+"also": "Duo Racer",
+"txt": "Keine Wildwasserbahn."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"BALUBA in der Action Factory (1.500 m²)",
+1
+],
+[
+"Kletterparcours in den Bäumen",
+0
+],
+[
+"Hundepfad",
+0
+]
+],
+"near": [
+"Wasserfall von Coo",
+"Plopsa Coo",
+"Brauerei La Chouffe",
+"Hohes Venn",
+"Grotten von Han"
+]
+},
+"sm": [
+[
+"Spar",
+"Vielsalm",
+0.5
+],
+[
+"Aldi",
+"Vielsalm",
+1.0
+],
+[
+"Carrefour Market",
+"Vielsalm",
+1.2
+],
+[
+"Delhaize",
+"Trois-Ponts",
+8.3
+]
+],
+"e": "4 N. ca. 400–600 €, 7 N. ca. 600–950 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 5
+},
+{
+"id": "parcsandur",
+"n": "Parc Sandur",
+"c": "NL",
+"loc": "Emmen, Drenthe",
+"d": "2:40 h",
+"s": [
+1,
+2,
+5,
+3,
+3,
+3,
+3,
+3
+],
+"pf": 1,
+"kt": 2,
+"scene": "lake",
+"pr": "€€",
+"url": "niederlande/fp_SR_ferienpark-parc-sandur",
+"v": "Neuer, ruhiger Park mit freistehenden Häusern auf Halbinseln – das Bad hat aber nur eine Rutsche.",
+"ww": "Keine Wildwasserbahn; eine Rutsche und Kinderbecken.",
+"h": "Freistehende Häuser auf eigenen Halbinseln: Comfort 4–10, Premium 4–8, VIP 2–12.",
+"p": [
+"Sehr moderne, freistehende Häuser",
+"Wildlands Zoo nebenan",
+"Ruhig am See"
+],
+"cn": [
+"Bad sehr klein",
+"Keine Wildwasserbahn"
+],
+"t": "Nebensaison; Wildlands Emmen lohnt im Frühling",
+"houses": null,
+"food": [
+[
+"Beach House",
+"À-la-carte-Restaurant"
+],
+[
+"Grille Company",
+"Grillrestaurant",
+"m"
+],
+[
+"Pizza Company",
+"Pizzeria",
+"p"
+],
+[
+"Snack & Go",
+"Snackbar"
+]
+],
+"foodNote": "Sandur Market im Park mit Lieferservice.",
+"geo": [
+52.7302,
+6.9048
+],
+"smNote": "PLUS in Nieuw-Amsterdam (3,8 km), Jumbo und Aldi in Klazienaveen (6 km).",
+"img": [],
+"slide": {
+"len": 0,
+"lauf": "–",
+"tunnel": "–",
+"tempo": 0,
+"fit": 0,
+"also": "eine Rutsche",
+"txt": "Keine Wildwasserbahn."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"BALUBA und Action Factory",
+1
+],
+[
+"18-Loch-Abenteuergolf",
+0
+],
+[
+"Boot fahren und Angeln",
+0
+]
+],
+"near": [
+"Wildlands Emmen",
+"Plopsa Indoor Coevorden",
+"Bargerveen",
+"Slagharen"
+]
+},
+"sm": [
+[
+"PLUS",
+"Nieuw-Amsterdam",
+3.8
+],
+[
+"Dirk",
+"Emmen",
+5.8
+],
+[
+"Jumbo",
+"Klazienaveen",
+5.9
+],
+[
+"PLUS",
+"Klazienaveen",
+6.1
+],
+[
+"Aldi",
+"Klazienaveen",
+6.3
+]
+],
+"e": "4 N. ca. 500–700 €, 7 N. ca. 700–1.100 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 3
+},
+{
+"id": "dehaan",
+"n": "Park De Haan",
+"c": "BE",
+"loc": "De Haan, Westflandern",
+"d": "3:15 h",
+"s": [
+3,
+3,
+4,
+3,
+1,
+3,
+3,
+3
+],
+"pf": 0.9,
+"kt": 2,
+"scene": "sea",
+"pr": "€€",
+"url": "belgien/fp_HA_ferienpark-park-de-haan",
+"v": "Kleiner Küstenpark, 1 km zum Strand, mit neuer Wildwasserbahn (2020) – weit und eher familiär.",
+"ww": "Wildwasserbahn seit 2020, drinnen gestartet, endet draußen; als kurvig und familientauglich beschrieben. Dazu Black-Hole-Rutsche.",
+"h": "Lakeside-VIP für 6 mit Seeblick, Premium bis 12, VIP teils mit Sauna.",
+"p": [
+"Strand 1 km",
+"Brügge 30 Minuten",
+"Lakeside-VIP für 6"
+],
+"cn": [
+"Über 3 h Fahrt",
+"Bad eher klein"
+],
+"t": "Frühling und Frühherbst für Strandtage",
+"houses": null,
+"food": [
+[
+"Il Giardino",
+"Italienisch",
+"p"
+],
+[
+"Tasty",
+"Buffet"
+],
+[
+"Grand Café",
+"Snacks und Getränke"
+],
+[
+"Frituur",
+"Pommes und Snacks"
+]
+],
+"foodNote": null,
+"geo": [
+51.2846,
+3.0633
+],
+"smNote": "Delhaize und Carrefour Market in Blankenberge, Colruyt und Lidl in Uitkerke, je gut 5 km.",
+"img": [],
+"slide": {
+"len": null,
+"lauf": "drinnen, endet draußen",
+"tunnel": "nein",
+"tempo": 2,
+"fit": 2,
+"also": "Black-Hole-Rutsche",
+"txt": "Neue, kurvige Bahn, eher gemütlich – ein Video zeigt mehr."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"BALUBA Indoor-Spielwelt",
+1
+],
+[
+"Küstentram",
+0
+],
+[
+"Strand",
+0
+]
+],
+"near": [
+"Brügge",
+"Ostende",
+"Plopsaland",
+"Sea Life Blankenberge"
+]
+},
+"sm": [
+[
+"Delhaize, Carrefour Market",
+"Blankenberge",
+5.5
+],
+[
+"Colruyt, Lidl",
+"Uitkerke (Blankenberge)",
+5.9
+],
+[
+"Lidl, Delhaize",
+"Bredene",
+8.0
+]
+],
+"e": "4 N. ca. 450–650 €, 7 N. ca. 650–1.000 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 3
+},
+{
+"id": "troisforets",
+"n": "Les Trois Forêts",
+"c": "FR",
+"loc": "Hattigny, Moselle (Lothringen)",
+"d": "4:00 h",
+"s": [
+4,
+5,
+4,
+5,
+1,
+3,
+4,
+2
+],
+"pf": 1.05,
+"kt": 1.5,
+"scene": "forest",
+"pr": "€€",
+"url": "frankreich/fp_TF_ferienpark-les-trois-forets",
+"v": "Riesiger Waldpark mit dem Master Blaster: 190 m im Reifen durch eine lange, kurvige Röhre – am nächsten an eurem Wunschtunnel.",
+"ww": "Keine klassische Wildwasserbahn, aber der Master Blaster: 190 m lang, 12 m hoch, im Reifen mit Steigungen – längste Rutsche bei Center Parcs. Dazu 6 weitere Rutschen.",
+"h": "Exclusive 2–12, VIP 4–12, Waldtiere-, Abenteuer- und Märchen-Häuser für 4–6.",
+"p": [
+"Master Blaster (190 m)",
+"12 Restaurants, viel Auswahl",
+"Größtes Deep-Nature-Spa Europas"
+],
+"cn": [
+"4 h Fahrt",
+"Supermärkte weit weg"
+],
+"t": "Mai/Juni, September; französische Ferien beachten",
+"houses": "435 ha Waldgelände",
+"food": [
+[
+"Il Giardino",
+"Italienisch",
+"p"
+],
+[
+"Le Marché",
+"Buffet mit regionalen Speisen"
+],
+[
+"Forest Lodge",
+"Französische Saisonküche"
+],
+[
+"Mokki",
+"Raclette, Pierrade und Fondue",
+"v"
+],
+[
+"Suzette",
+"Crêperie"
+],
+[
+"Cocoon Bistrot",
+"Gerichte zum Teilen"
+],
+[
+"Bowling Bar",
+"Tapas und Waffeln"
+],
+[
+"Colibri Café",
+"Cocktails, Smoothies, Tapas"
+],
+[
+"Quick",
+"Fastfood"
+]
+],
+"foodNote": "Carrefour Express im Park.",
+"geo": [
+48.6278,
+6.9684
+],
+"smNote": "Nur ein kleiner Carrefour Contact in Cirey-sur-Vezouze (5,7 km); im Park ein Carrefour Express.",
+"img": [
+[
+"Center Parcs - Les-Trois-Forêts - 2018-12-01 - IMG 9178.jpg",
+"Poudou99",
+"CC BY 4.0"
+],
+[
+"Center Parcs - Les-Trois-Forêts - 2018-12-01 - IMG 9179.jpg",
+"Poudou99",
+"CC BY 4.0"
+],
+[
+"Center Parcs - Les-Trois-Forêts - 2018-12-01 - IMG 9144.jpg",
+"Poudou99",
+"CC BY 4.0"
+],
+[
+"Center Parcs - Les-Trois-Forêts - 2018-12-01 - IMG 9145.jpg",
+"Poudou99",
+"CC BY 4.0"
+]
+],
+"slide": {
+"len": 190,
+"lauf": "Röhre, im Reifen, mit Steigungen",
+"tunnel": "ja, fast durchgehend",
+"tempo": 2,
+"fit": 3,
+"also": "6 weitere Rutschen",
+"txt": "Keine Wildwasserbahn, aber der lange, kurvige Tunnel, den ihr sucht – im Reifen statt im Wasserlauf."
+},
+"acts": {
+"n": 112,
+"act": [
+[
+"Ze Place: Klettern, Autoscooter, Laser-Challenge",
+1
+],
+[
+"Spa Deep Nature",
+1
+],
+[
+"Bowling",
+1
+],
+[
+"Paintball",
+0
+]
+],
+"near": [
+"Straßburg",
+"Nancy",
+"Centre Pompidou Metz",
+"Waldeisenbahn Abreschviller"
+]
+},
+"sm": [
+[
+"Carrefour Contact",
+"Cirey-sur-Vezouze",
+5.7
+]
+],
+"e": "4 N. ca. 500–750 €, 7 N. ca. 750–1.150 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 2
+},
+{
+"id": "ailette",
+"n": "Le Lac d'Ailette",
+"c": "FR",
+"loc": "Chamouille bei Laon, Picardie",
+"d": "3:45 h",
+"s": [
+3,
+5,
+4,
+3,
+1,
+3,
+3,
+1
+],
+"pf": 0.95,
+"kt": 1.5,
+"scene": "lake",
+"pr": "€€",
+"url": "frankreich/fp_LA_ferienpark-le-lac-d-ailette",
+"v": "Großes Bad mit 13 Rutschen und Wildwasserbahn an einem 140-ha-See – Supermärkte erst in Laon.",
+"ww": "Wildwasserbahn und 13 Rutschen (4 im Wasserbaum); Länge der Bahn unbekannt.",
+"h": "Comfort 4–6, Premium und Lakeside-Premium bis 8, VIP nur für 4; neues Design.",
+"p": [
+"13 Rutschen plus Wildwasserbahn",
+"See mit Strand",
+"Champagne in der Nähe"
+],
+"cn": [
+"Fast 4 h Fahrt",
+"VIP nur bis 4",
+"Supermarkt 10 km"
+],
+"t": "Mai/Juni, September",
+"houses": null,
+"food": [
+[
+"Côté Lac",
+"Restaurant mit Seeterrasse"
+],
+[
+"Embarcadère",
+"Mit Seeblick"
+],
+[
+"Il Giardino",
+"Italienisch",
+"p"
+],
+[
+"McDonald's",
+"Fastfood"
+]
+],
+"foodNote": null,
+"geo": [
+49.4691,
+3.6811
+],
+"smNote": "Carrefour, Aldi, Lidl und Leclerc in Laon, 10–13 km.",
+"img": [
+[
+"Center Parcs Lac de l'Ailette - IMG 2704.jpg",
+"Poudou99",
+"CC BY-SA 3.0"
+],
+[
+"Center Parcs Lac de l'Ailette - IMG 2705.jpg",
+"Poudou99",
+"CC BY-SA 3.0"
+],
+[
+"Center Parcs Lac de l'Ailette - IMG 2707.jpg",
+"Poudou99",
+"CC BY-SA 3.0"
+]
+],
+"slide": {
+"len": null,
+"lauf": "unbekannt",
+"tunnel": "unbekannt",
+"tempo": null,
+"fit": 1,
+"also": "13 Rutschen, Wasserbaum",
+"txt": "Viel Rutschspaß, Bahn selbst kaum beschrieben."
+},
+"acts": {
+"n": 100,
+"act": [
+[
+"Deep Nature Spa",
+1
+],
+[
+"Stand-up-Paddeln und Kanu",
+0
+],
+[
+"Hochseilgarten",
+0
+]
+],
+"near": [
+"Reims (Champagner)",
+"Laon",
+"Chemin des Dames",
+"Caverne du Dragon"
+]
+},
+"sm": [
+[
+"Carrefour",
+"Laon",
+10.0
+],
+[
+"Supeco",
+"Laon",
+10.9
+],
+[
+"Aldi, Lidl, Intermarché",
+"Laon",
+12.9
+]
+],
+"e": "4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 1
+},
+{
+"id": "villagesnature",
+"n": "Villages Nature Paris",
+"c": "FR",
+"loc": "Marne-la-Vallée bei Paris",
+"d": "4:45 h",
+"s": [
+null,
+4,
+4,
+3,
+1,
+2,
+3,
+4
+],
+"pf": 1.2,
+"kt": 2,
+"scene": "lake",
+"pr": "€€€",
+"url": "frankreich/fp_VN_ferienpark-villages-nature-paris",
+"v": "Moderner Park neben Disneyland Paris mit geothermisch beheizter Außenlagune – eher Städtetrip als Rutschen-Urlaub.",
+"ww": "7 Rutschen; ob es eine echte Wildwasserbahn gibt, ist unklar (nur in allgemeinen Texten erwähnt).",
+"h": "Premium 4–8 (neu, teils Maisonette), VIP 4–12, Apartments.",
+"p": [
+"Disneyland und Paris nah",
+"Beheizte Außenlagune",
+"Neue Premium-Häuser"
+],
+"cn": [
+"Fast 5 h Fahrt",
+"Teuer",
+"Wildwasserbahn unklar"
+],
+"t": "Nebensaison außerhalb französischer Ferien",
+"houses": null,
+"food": [
+[
+"Restaurant",
+"Italienische und regionale Küche",
+"p"
+],
+[
+"Weinbar",
+"Wein und Kleinigkeiten"
+],
+[
+"Selbstbedienung",
+"Schnelle Gerichte"
+]
+],
+"foodNote": null,
+"geo": [
+48.8322,
+2.8272
+],
+"smNote": "Auchan und Lidl in Serris, gut 4 km.",
+"img": [
+[
+"Cascade maçonnée, Jardin de l’Eau, Jardins Extraordinaires, Center Parcs Villages Nature Paris.jpg",
+"Florent Pécassou",
+"CC BY-SA 4.0"
+],
+[
+"Chapiteau, Jardin de l’Air, Jardins Extraordinaires, Center Parcs Villages Nature Paris.jpg",
+"Florent Pécassou",
+"CC BY-SA 4.0"
+],
+[
+"Cheptel, ferme Bellevie, Center Parcs Villages Nature Paris.jpg",
+"Florent Pécassou",
+"CC BY-SA 4.0"
+]
+],
+"slide": {
+"len": null,
+"lauf": "unbekannt",
+"tunnel": "unbekannt",
+"tempo": null,
+"fit": 1,
+"also": "7 Rutschen",
+"txt": "Unklar, ob es eine Wildwasserbahn gibt."
+},
+"acts": {
+"n": 66,
+"act": [
+[
+"Lehr-Bauernhof",
+0
+],
+[
+"BALUBA",
+1
+],
+[
+"Wald der Legenden",
+0
+]
+],
+"near": [
+"Disneyland Paris",
+"Paris (32 km)",
+"Vaux-le-Vicomte",
+"Provins"
+]
+},
+"sm": [
+[
+"Auchan, Lidl",
+"Serris",
+4.4
+],
+[
+"Monop'",
+"Serris",
+4.6
+]
+],
+"e": "4 N. ca. 600–850 €, 7 N. ca. 850–1.300 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 4
+},
+{
+"id": "nordborg",
+"n": "Nordborg Resort",
+"c": "DK",
+"loc": "Nordborg, Insel Als",
+"d": "5:30 h",
+"s": [
+3,
+4,
+5,
+3,
+1,
+3,
+3,
+5
+],
+"pf": 1.05,
+"kt": 0,
+"scene": "sea",
+"pr": "€€",
+"url": "danemark/fp_NO_ferienpark-nordborg-resort",
+"v": "Brandneu (Juni 2025) direkt an der Ostsee, mit Wildwasserbahn – aber 5,5 h entfernt.",
+"ww": "Wildwasserbahn und mehrere Rutschen in 7.200 m² Aqua Mundo; Länge unbekannt.",
+"h": "Comfort 4–6, Premium 6–8, VIP 2–8 – alles neu im skandinavischen Design.",
+"p": [
+"Alles neu",
+"Ostsee und Pier",
+"Supermärkte 1,5 km"
+],
+"cn": [
+"5,5 h Fahrt",
+"Bahn noch kaum beschrieben"
+],
+"t": "Mai/Juni, September; im Winter sehr ruhig",
+"houses": null,
+"food": [
+[
+"Market Restaurant",
+"Buffet, Pizza, Pasta, Grill",
+"p"
+],
+[
+"Market Café",
+"Kaffee, Salate, dänische Gerichte"
+],
+[
+"Fratelli Strandcafé",
+"Italienisch-dänisch, mit Eisdiele",
+"p"
+],
+[
+"Pfannkuchenhaus",
+"Süß und herzhaft"
+],
+[
+"Rocket's",
+"Burger, Pommes, Shakes"
+]
+],
+"foodNote": "Supermarkt im Park, täglich geöffnet.",
+"geo": [
+55.0448,
+9.8152
+],
+"smNote": "365discount und REMA 1000 in 1,3–1,5 km; Kvickly in Nordborg.",
+"img": [],
+"slide": {
+"len": null,
+"lauf": "unbekannt",
+"tunnel": "unbekannt",
+"tempo": null,
+"fit": 1,
+"also": "mehrere Rutschen",
+"txt": "Neue Bahn, Details fehlen noch."
+},
+"acts": {
+"n": 71,
+"act": [
+[
+"Indoor-Wikinger-Spielplatz",
+1
+],
+[
+"Pier ins Meer",
+0
+],
+[
+"Kinderbauernhof",
+0
+]
+],
+"near": [
+"Universe Science Park",
+"Sønderborg",
+"Flensburg",
+"Gendarmenpfad"
+]
+},
+"sm": [
+[
+"365discount",
+"Gildbro",
+1.3
+],
+[
+"REMA 1000",
+"Havnbjerg",
+1.5
+],
+[
+"Kvickly",
+"Nordborg",
+4.8
+]
+],
+"e": "4 N. ca. 500–750 €, 7 N. ca. 750–1.150 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 5
+},
+{
+"id": "boisfrancs",
+"n": "Les Bois-Francs",
+"c": "FR",
+"loc": "Verneuil-sur-Avre, Normandie",
+"d": "6:00 h",
+"s": [
+3,
+3,
+3,
+4,
+1,
+3,
+2,
+3
+],
+"pf": 0.95,
+"kt": 1.5,
+"scene": "lake",
+"pr": "€€",
+"url": "frankreich/fp_BF_ferienpark-les-bois-francs",
+"v": "Waldpark mit Seen in der Normandie, Wildwasserbahn und Pagoden-Häusern – sehr weit.",
+"ww": "Wildwasserbahn vorhanden, Details unbekannt; Wellenbad und Rutschen für alle Altersgruppen.",
+"h": "Pagode-VIP für 4–6, Comfort und Premium bis 8.",
+"p": [
+"Pagoden-Häuser",
+"Bowling und Game Town",
+"Paris 1,5 h"
+],
+"cn": [
+"6 h Fahrt",
+"Fotos teils alt"
+],
+"t": "Mai/Juni, September",
+"houses": null,
+"food": [
+[
+"Jungle Circus",
+"Buffet"
+],
+[
+"Cocoon",
+"Bistro"
+],
+[
+"Quick",
+"Fastfood"
+]
+],
+"foodNote": null,
+"geo": [
+48.7284,
+0.8401
+],
+"smNote": "Intermarché, Aldi und Lidl in Verneuil-sur-Avre, 6–7 km.",
+"img": [
+[
+"Center Parcs - Bois Francs - 2016-06-13 - IMG 1064.jpg",
+"Poudou99",
+"CC BY-SA 4.0"
+],
+[
+"Center Parcs - Bois Francs - 2016-06-13 - IMG 1065.jpg",
+"Poudou99",
+"CC BY-SA 4.0"
+]
+],
+"imgNote": "Fotos von 2016.",
+"slide": {
+"len": null,
+"lauf": "unbekannt",
+"tunnel": "unbekannt",
+"tempo": null,
+"fit": 1,
+"also": "Rutschen für alle Altersgruppen",
+"txt": "Bahn vorhanden, kaum beschrieben."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"Bowling Bar und Game Town",
+1
+],
+[
+"Action Factory",
+1
+],
+[
+"9-Loch-Golf",
+0
+]
+],
+"near": [
+"Rouen",
+"Giverny (Monet)",
+"Schloss Gaillard",
+"Paris"
+]
+},
+"sm": [
+[
+"Intermarché",
+"Verneuil-sur-Avre",
+5.8
+],
+[
+"Aldi",
+"Verneuil-sur-Avre",
+5.8
+],
+[
+"Lidl",
+"Verneuil-sur-Avre",
+7.0
+]
+],
+"e": "4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 3
+},
+{
+"id": "hautsbruyeres",
+"n": "Les Hauts de Bruyères",
+"c": "FR",
+"loc": "Chaumont-sur-Tharonne, Sologne",
+"d": "6:30 h",
+"s": [
+3,
+4,
+4,
+4,
+1,
+3,
+3,
+2
+],
+"pf": 0.95,
+"kt": 1.5,
+"scene": "forest",
+"pr": "€€",
+"url": "frankreich/fp_CH_ferienpark-les-hauts-de-bruyeres",
+"v": "Erneuerter Pinienwald-Park bei den Loire-Schlössern, 4 Rutschen plus Wildwasserfluss – sehr weit.",
+"ww": "Wildwasserfluss mit Kurven und Bodenwellen, dazu Aqua Scooter, Aqua Speed und Aqua Slide.",
+"h": "Holz-VIP bis 12, „In die Wildnis“- und Miniwelt-Häuser für 4–6.",
+"p": [
+"Erneuerte Häuser",
+"Loire-Schlösser",
+"Experience Factory"
+],
+"cn": [
+"6,5 h Fahrt",
+"Supermarkt 8 km"
+],
+"t": "Mai/Juni, September",
+"houses": null,
+"food": [
+[
+"Buffet-Restaurant",
+"All you can eat"
+],
+[
+"Italiener",
+"Pizza und Pasta",
+"p"
+]
+],
+"foodNote": null,
+"geo": [
+47.6202,
+1.9353
+],
+"smNote": "Intermarché und Lidl in Lamotte-Beuvron, knapp 8 km.",
+"img": [
+[
+"Les-Hauts-de-Bruyères - 2017-11-14 - IMG 1507.jpg",
+"Poudou99",
+"CC BY-SA 4.0"
+],
+[
+"Les-Hauts-de-Bruyères - 2017-11-14 - IMG 1508.jpg",
+"Poudou99",
+"CC BY-SA 4.0"
+],
+[
+"Les-Hauts-de-Bruyères - 2017-11-14 - IMG 1317.jpg",
+"Poudou99",
+"CC BY-SA 4.0"
+]
+],
+"imgNote": "Fotos von 2017, vor der Erneuerung.",
+"slide": {
+"len": null,
+"lauf": "Kurven und Bodenwellen",
+"tunnel": "unbekannt",
+"tempo": 2,
+"fit": 2,
+"also": "Aqua Scooter, Aqua Speed, Aqua Slide",
+"txt": "Klassischer Wildwasserfluss, flott – Länge unbekannt."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"Experience Factory mit Klettern",
+1
+],
+[
+"BALUBA-Minigolf",
+1
+],
+[
+"Radtour zu den Loire-Schlössern",
+0
+]
+],
+"near": [
+"Chambord",
+"Cheverny",
+"Orléans",
+"Blois"
+]
+},
+"sm": [
+[
+"Intermarché, Lidl",
+"Lamotte-Beuvron",
+7.8
+]
+],
+"e": "4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 2
+},
+{
+"id": "boisauxdaims",
+"n": "Le Bois aux Daims",
+"c": "FR",
+"loc": "Les Trois-Moutiers, Vienne",
+"d": "8:00 h",
+"s": [
+1,
+4,
+4,
+4,
+1,
+3,
+3,
+1
+],
+"pf": 0.95,
+"kt": 1.5,
+"scene": "forest",
+"pr": "€€",
+"url": "frankreich/fp_BD_ferienpark-le-bois-aux-daims",
+"v": "Moderner Park mit freilaufendem Damwild und Baumhäusern – 8 Rutschen, aber keine Wildwasserbahn und sehr weit.",
+"ww": "Keine Wildwasserbahn; 8 Rutschen und ein Cenote-Becken.",
+"h": "Baumhäuser für 4–6, VIP bis 12.",
+"p": [
+"Baumhäuser",
+"Damwild im Park",
+"8 Rutschen"
+],
+"cn": [
+"8 h Fahrt",
+"Keine Wildwasserbahn",
+"Supermarkt 11 km"
+],
+"t": "Mai/Juni, September",
+"houses": "260 ha",
+"food": [
+[
+"Crêperie",
+"Crêpes"
+],
+[
+"Italiener",
+"Pizza und Pasta",
+"p"
+],
+[
+"Bistro",
+"Neu"
+],
+[
+"Buffet",
+"All you can eat"
+]
+],
+"foodNote": null,
+"geo": [
+47.0924,
+0.0104
+],
+"smNote": "Leclerc, Aldi und Super U erst in Loudun, gut 11 km.",
+"img": [],
+"slide": {
+"len": 0,
+"lauf": "–",
+"tunnel": "–",
+"tempo": 0,
+"fit": 0,
+"also": "8 Rutschen, Cenote",
+"txt": "Keine Wildwasserbahn."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"Indoor-Kletterparcours",
+1
+],
+[
+"Tierbeobachtung",
+0
+]
+],
+"near": [
+"Futuroscope",
+"Saumur",
+"Chinon",
+"Abtei Fontevraud"
+]
+},
+"sm": [
+[
+"E.Leclerc, Aldi",
+"Loudun",
+11.2
+],
+[
+"Super U",
+"Loudun",
+11.2
+]
+],
+"e": "4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 1
+},
+{
+"id": "landes",
+"n": "Les Landes de Gascogne",
+"c": "FR",
+"loc": "Beauziac, Lot-et-Garonne",
+"d": "10:30 h",
+"s": [
+1,
+3,
+5,
+4,
+1,
+3,
+3,
+3
+],
+"pf": 0.95,
+"kt": 1.5,
+"scene": "forest",
+"pr": "€€",
+"url": "frankreich/fp_LG_ferienpark-les-landes-de-gascogne",
+"v": "Neuester französischer Park (2022) im Kiefernwald mit Baumhäusern – für eine Woche Pen & Paper viel zu weit.",
+"ww": "Keine Wildwasserbahn; Wellenbecken, Außenpools und 3 Rutschen.",
+"h": "Baumhäuser für 4–6, Bauernhof-Haus für 6 mit Gemüsebeet, VIP bis 12.",
+"p": [
+"Sehr neu",
+"Baumhäuser",
+"Bordeaux erreichbar"
+],
+"cn": [
+"10,5 h Fahrt",
+"Keine Wildwasserbahn"
+],
+"t": "Frühling und Herbst",
+"houses": null,
+"food": [
+[
+"Bistrot",
+"Regionale Küche in den Markthallen"
+],
+[
+"Theken-Restaurant",
+"In den Markthallen"
+]
+],
+"foodNote": "Carrefour Express im Park.",
+"geo": [
+44.2938,
+0.0416
+],
+"smNote": "Leclerc und Intermarché in Casteljaloux, 4–5 km.",
+"img": [],
+"slide": {
+"len": 0,
+"lauf": "–",
+"tunnel": "–",
+"tempo": 0,
+"fit": 0,
+"also": "3 Rutschen",
+"txt": "Keine Wildwasserbahn."
+},
+"acts": {
+"n": null,
+"act": [
+[
+"Indoor-Kletterparcours",
+1
+],
+[
+"Tierbeobachtung",
+0
+]
+],
+"near": [
+"Bordeaux",
+"Lac de Clarens",
+"Schloss Duras"
+]
+},
+"sm": [
+[
+"E.Leclerc",
+"Casteljaloux",
+3.9
+],
+[
+"Intermarché",
+"Casteljaloux",
+5.0
+]
+],
+"e": "4 N. ca. 450–700 €, 7 N. ca. 700–1.050 €",
+"g": "–",
+"known": false,
+"o": null,
+"vid": null,
+"smS": 3
+}
+];
+MORE.forEach(p => { p.url = CP + p.url; p.food = p.food.map(f => f[2] ? f : [f[0], f[1]]); window.PARKS.push(p); });

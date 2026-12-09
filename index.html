@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unser nächster Center Parcs</title>
-<meta name="description" content="14 Center Parcs im Vergleich: Wildwasserbahn, Häuser für 6, Restaurants, Kosten und Ferienkalender 2027 – für unsere Pen-&-Paper-Gruppe.">
+<meta name="description" content="Alle 28 Center Parcs im Vergleich: Wildwasserbahn, Häuser für 6, Restaurants, Kosten und Ferienkalender 2027 – für unsere Pen-&-Paper-Gruppe.">
 <meta name="theme-color" content="#0b4d4f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -67,9 +67,12 @@ a{color:inherit}
 <header class="hero">
 <div class="in hgrid">
 <div>
+<div class="mode" id="mode" role="group" aria-label="Wer fährt mit?"><button type="button" data-m="group" aria-pressed="true">Pen-&amp;-Paper-Gruppe</button><button type="button" data-m="duo" aria-pressed="false">Zu zweit</button></div>
 <h1>Unser nächster Center Parcs</h1>
-<p>14 Parks, eine Frage: Wo gibt es die längste, kurvigste Wildwasserbahn – und genug Platz für unseren Spieltisch?</p>
-<div class="facts"><span>4 Personen, 3 Schlafzimmer</span><span>ab Leverkusen</span><span>Nebensaison</span><span>2 Veggies, 2 nicht</span></div>
+<p class="g-only">28 Parks, eine Frage: Wo gibt es die längste, kurvigste Wildwasserbahn – und genug Platz für unseren Spieltisch?</p>
+<p class="d-only">Weihnachtsurlaub zu zweit: ruhige Parks im Dezember, schöne Häuser, gutes Essen – die Rutsche ist Nebensache.</p>
+<div class="facts g-only"><span>4 Personen, 3 Schlafzimmer</span><span>ab Leverkusen</span><span>Nebensaison</span><span>2 Veggies, 2 nicht</span></div>
+<div class="facts d-only"><span>2 Personen</span><span>ab Leverkusen</span><span>Mitte Dezember</span><span>beide vegetarisch</span></div>
 </div>
 <div>
 <div class="river" id="river" aria-label="Die fünf besten Parks als Wildwasserbahn"><svg id="rsvg"></svg></div>
@@ -111,6 +114,7 @@ a{color:inherit}
 <button aria-pressed="false" data-f="new">Neu für uns</button>
 <button aria-pressed="false" data-f="known">Schon besucht</button>
 <button aria-pressed="false" data-f="ww">Mit Wildwasser</button>
+<button aria-pressed="false" data-f="near">Bis 3 h Fahrt</button>
 </div>
 <div id="list"></div>
 <div class="leg" id="leg"></div>
@@ -205,6 +209,12 @@ a{color:inherit}
 #wxm{margin:4px 0 12px}
 .app{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px;border-radius:16px;background:color-mix(in srgb,var(--riv) 14%,transparent);margin-bottom:22px}
 .app h3{font-size:18px;color:var(--ink);margin:0 0 4px}.app p{margin:0}
+.mode{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;margin-bottom:14px}
+.mode button{min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:#e6fbfa;font-weight:700;font-size:15px;cursor:pointer}
+.mode button[aria-pressed=true]{background:#fff;color:var(--lag)}
+.mode button:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
+body.duo .g-only{display:none}body:not(.duo) .d-only{display:none}
+.duo-win{margin-top:14px;border-left-color:var(--raft)}
 .gal{position:relative;background:#0d5f61}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:16/9}
 .strip::-webkit-scrollbar{display:none}
@@ -306,10 +316,11 @@ a{color:inherit}
 </style>
 <section id="kalender"><div class="in">
 <h2>Ferienkalender 2027</h2>
-<p class="lead">Wann sind die Parks voll? Schulferien in NRW, den Niederlanden und Flandern auf einen Blick – und darunter die Zeiträume, in denen nirgends Ferien sind.</p>
+<p class="lead">Wann sind die Parks voll? Schulferien in NRW, den Niederlanden und Flandern auf einen Blick – und darunter die Zeiträume, in denen nirgends Ferien sind. Für die französischen Parks zusätzlich die französischen Schulferien prüfen, für Nordborg die dänischen.</p>
 <div class="lanes" id="lanes"></div>
 <h3 style="font-size:24px;margin-top:28px">Freie Fenster ab einer Woche</h3>
 <div class="wins" id="wins"></div>
+<div class="win d-only duo-win" id="duoDec"></div>
 <p class="feast" id="feast"></p>
 <h3 style="font-size:24px;margin-top:28px">Wetter in der Nebensaison</h3>
 <p class="lead">Durchschnitt der Jahre 2021–2025: Höchstwert am Tag, Tiefstwert in der Nacht und Tage mit mindestens 1 mm Regen pro Monat.</p>
