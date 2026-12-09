@@ -1,0 +1,209 @@
+{
+const P = window.PARKS, HOL = window.HOLIDAYS, FEAST = window.FEAST;
+const K = ['Wildwasserbahn','Aqua Mundo','Zustand Häuser','Besondere Häuser','Entfernung','Preis','Veggie-Essen'];
+const COL = ['#19b3b8','#0b4d4f','#2f7f6f','#4f9e86','#7dbfa6','#a8d8c4','#cfeadd'];
+const DEF = [6,3,3,2,3,2,1];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st = n => n == null ? 'k. A.' : '★'.repeat(n) + '☆'.repeat(5 - n);
+const val = v => v == null ? 2.5 : v;
+const fmt = x => x.toFixed(1).replace('.', ',');
+const eur = x => Math.round(x).toLocaleString('de-DE') + ' €';
+const mins = d => { const [h, m] = d.replace(' h', '').split(':').map(Number); return h * 60 + m; };
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+let w = store.get('cpw', DEF.slice()); if (!Array.isArray(w) || w.length !== 7) w = DEF.slice();
+let filter = 'all', ranked = [];
+let sel = store.get('cpsel', null);
+
+/* ---------- Kosten-Modell ---------- */
+const HOUSE = [['Comfort', .75], ['Premium', 1], ['VIP', 1.4], ['Hausboot / Wellness', 1.65]];
+const SEASON = [['Nebensaison', 1], ['Aktionspreis', .55], ['Schulferien', 1.6]];
+const STAY = [['4 Nächte Mo–Fr', 4, 1], ['3 Nächte Fr–Mo', 3, 1.2], ['7 Nächte', 7, .92]];
+const cost = (p, h = 1, s = 0, y = 0, pers = 4, extra = 0) => {
+  const [, nights, sf] = STAY[y];
+  const house = Math.round(150 * p.pf * HOUSE[h][1] * SEASON[s][1] * sf * nights / 10) * 10;
+  const tax = p.kt * pers * nights;
+  return { house, tax, extra, nights, total: house + tax + extra, pp: (house + tax + extra) / pers, lo: (house * .8 + tax + extra) / pers, hi: (house * 1.2 + tax + extra) / pers };
+};
+
+/* ---------- Illustration pro Park ---------- */
+function scene(p) {
+  let s = [...p.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483647 || 1;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const T = p.scene;
+  const sky = { sea: ['#8fd3e8', '#e8f7f6'], lake: ['#7cc7d9', '#e3f4ef'], forest: ['#7fc0b8', '#e2f1e4'], hills: ['#8bbfd8', '#eef4e6'], mountains: ['#6fa8d6', '#e9f2f6'], heath: ['#a7b9e0', '#f1e9f1'] }[T];
+  let back = '', front = '';
+  if (T === 'mountains') back = `<path d="M0 120 L60 55 L100 90 L160 30 L220 95 L270 50 L330 100 L400 60 V175 H0Z" fill="#7d9bb8"/><path d="M160 30 L178 52 L165 50 L152 58Z M270 50 L284 66 L262 64Z" fill="#fff"/><path d="M0 135 Q100 105 200 128 T400 118 V175 H0Z" fill="#5f9a6e"/>`;
+  else if (T === 'hills') back = `<path d="M0 118 Q70 70 150 105 T300 92 T400 100 V175 H0Z" fill="#8fb98a"/><path d="M0 138 Q120 110 230 132 T400 126 V175 H0Z" fill="#5f9a6e"/>`;
+  else if (T === 'sea') back = `<path d="M0 120 Q60 98 120 118 T260 112 T400 116 V175 H0Z" fill="#e9d9a8"/><path d="M0 100 H400 V122 Q300 110 200 120 T0 116Z" fill="#3aa6c4" opacity=".9"/>`;
+  else if (T === 'heath') back = `<path d="M0 122 Q100 100 200 120 T400 112 V175 H0Z" fill="#b48ab8"/><path d="M0 140 Q140 122 260 138 T400 134 V175 H0Z" fill="#8f6aa0"/>`;
+  else back = `<path d="M0 124 Q100 108 200 122 T400 118 V175 H0Z" fill="#5f9a6e"/>`;
+  const trees = T === 'sea' ? 4 : T === 'mountains' ? 7 : 12;
+  for (let i = 0; i < trees; i++) {
+    const x = rnd() * 400, y = 112 + rnd() * 26, h = 22 + rnd() * 24, c = T === 'heath' ? '#5a7b4f' : rnd() > .5 ? '#2f6b4f' : '#3d7d57';
+    if (x > 150 && x < 270) continue;
+    back += `<path d="M${x} ${y - h} L${x + h * .36} ${y} H${x - h * .36}Z" fill="${c}"/><rect x="${x - 1.5}" y="${y}" width="3" height="5" fill="#5b4632"/>`;
+  }
+  if (T === 'lake' || T === 'sea') front = `<path d="M0 150 Q100 140 200 150 T400 146 V175 H0Z" fill="${T === 'sea' ? '#2f9fbf' : '#3fb3c8'}"/><path d="M30 158 h40 M140 163 h30 M260 157 h50 M330 166 h28" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+  return `<svg viewBox="0 0 400 175" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="g${p.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+<linearGradient id="d${p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f6f4"/><stop offset="1" stop-color="#7fcfd0"/></linearGradient></defs>
+<rect width="400" height="175" fill="url(#g${p.id})"/><circle cx="${330 - rnd() * 60}" cy="${30 + rnd() * 14}" r="15" fill="#fff3c4"/>
+${back}
+<ellipse cx="212" cy="130" rx="66" ry="6" fill="#000" opacity=".12"/>
+<path d="M150 128 A62 52 0 0 1 274 128 Z" fill="url(#d${p.id})" stroke="#fff" stroke-width="2"/>
+<path d="M170 128 A42 46 0 0 1 254 128 M190 128 A22 46 0 0 1 234 128 M212 76 V128 M158 108 H266" stroke="#fff" stroke-width="1.6" fill="none" opacity=".75"/>
+<path d="M262 92 C300 92 300 112 270 116 S250 140 300 142" fill="none" stroke="#ff6b57" stroke-width="9" stroke-linecap="round"/>
+<path d="M262 92 C300 92 300 112 270 116 S250 140 300 142" fill="none" stroke="#ffd2cc" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+${front}</svg>`;
+}
+
+/* ---------- Ranking ---------- */
+const sw = () => w.reduce((a, b) => a + b, 0) || 1;
+const ring = sc => { const r = 27, C = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Note ${fmt(sc)} von 5"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--soft)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--riv)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * sc / 5).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="39" text-anchor="middle">${fmt(sc)}</text></svg>`; };
+
+$('sl').innerHTML = K.map((k, i) => `<label for="w${i}">${k}<output id="o${i}">${w[i]}</output><input type="range" id="w${i}" min="0" max="6" step="1" value="${w[i]}"></label>`).join('');
+$('leg').innerHTML = K.map((k, i) => `<span style="--c:${COL[i]}">${k}</span>`).join('');
+if (matchMedia('(min-width:880px)').matches) $('wt').open = true;
+
+function renderRank() {
+  const S = sw();
+  ranked = P.map(p => ({ ...p, sc: p.s.reduce((a, v, i) => a + w[i] * val(v), 0) / S })).sort((a, b) => b.sc - a.sc);
+  ranked.forEach((p, i) => p.r = i + 1);
+  const vis = ranked.filter(p => filter === 'all' || (filter === 'new' && !p.known) || (filter === 'known' && p.known) || (filter === 'ww' && p.s[0] > 1));
+  $('list').innerHTML = vis.map(p => `<a class="lr" href="#${p.id}"><span class="n">${p.r}</span><span class="nm">${esc(p.n)}${p.known ? '<span class="tag">waren wir</span>' : ''}<small>${p.c} · ca. ${p.d}</small></span><span class="v">${fmt(p.sc)}</span><span class="bar" aria-hidden="true">${p.s.map((v, i) => `<i style="width:${(w[i] * val(v) / S / 5 * 100).toFixed(2)}%;background:${COL[i]}"></i>`).join('')}</span></a>`).join('');
+  $('cards').innerHTML = vis.map(card).join('');
+  K.forEach((k, i) => $('o' + i).textContent = w[i]);
+  drawRiver(); renderPick(); renderCmp();
+}
+
+function card(p) {
+  const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`Center Parcs ${p.n} Wildwasserbahn`);
+  const veg = p.food.filter(f => f[2] === 'v').length;
+  return `<article class="card${p.known ? ' known' : ''}" id="${p.id}">
+<div class="pic">${scene(p)}<img src="img/${p.id}.jpg" onerror="this.remove()" alt="${esc(p.n)}" loading="lazy"><span class="rk">${p.r}</span></div>
+<div class="ch"><div><h3>${esc(p.n)}</h3><div class="loc">${esc(p.loc)} (${p.c})${p.known ? '<span class="tag">waren wir</span>' : ''}</div></div>${ring(p.sc)}</div>
+<div class="vd">${esc(p.v)}</div>${p.o ? `<div class="ours">${esc(p.o)}</div>` : ''}
+<div class="kp"><span>${p.d} Fahrt</span><span>Wildwasser ${st(p.s[0])}</span><span>${p.food.length} Restaurants${veg ? `, ${veg} mit Veggie` : ''}</span>${p.g !== '–' ? `<span>Gäste ${p.g}</span>` : ''}</div>
+<div class="acts"><a class="btn fill" href="${p.url}" target="_blank" rel="noopener">Ansehen und buchen</a>${p.vid ? `<a class="btn" href="${p.vid}" target="_blank" rel="noopener">Video vom Bad</a>` : ''}<a class="btn" href="${yt}" target="_blank" rel="noopener">Bahn auf YouTube</a></div>
+<details><summary>Steckbrief</summary><div class="bd">
+<div><h4>Wildwasserbahn</h4><p>${esc(p.ww)}</p></div>
+<div><h4>Häuser für 6</h4><p>${esc(p.h)}</p></div>
+<div class="crit">${K.map((k, i) => `<span>${k}</span><span class="stars">${st(p.s[i])}</span>`).join('')}</div>
+<div class="pc"><div class="p"><h4>Pro</h4><ul>${p.p.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="c"><h4>Contra</h4><ul>${p.cn.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+<div><h4>Restaurants</h4><ul class="food">${p.food.map(f => `<li><span class="dot ${f[2] || ''}"></span><span><b>${esc(f[0])}</b> – ${esc(f[1])}</span></li>`).join('')}</ul>
+<div class="fk"><span><i class="dot v"></i>Veggie ausdrücklich</span><span><i class="dot p"></i>Pizza und Pasta</span><span><i class="dot m"></i>Für Fleischfans</span></div>
+${p.foodNote ? `<p style="font-size:14px;color:var(--mut);margin-top:6px">${esc(p.foodNote)}</p>` : ''}
+<p style="margin-top:8px"><a href="${p.url}/essen-geschafte" target="_blank" rel="noopener">Speisekarten auf der Parkseite</a></p></div>
+<div><h4>Beste Reisezeit</h4><p>${esc(p.t)}</p></div>
+<div><h4>Preis für 6 (Schätzung)</h4><p>${esc(p.e)}</p></div>
+</div></details></article>`;
+}
+
+/* ---------- Fluss im Hero ---------- */
+const rv = $('river'), rs = $('rsvg');
+function drawRiver() {
+  rv.querySelectorAll('a').forEach(a => a.remove());
+  const W = rv.clientWidth, H = rv.clientHeight, top = ranked.slice(0, 5), n = top.length;
+  if (!W) return;
+  const L = Math.max(30, W * .07), R = Math.min(W * .3, L + 150), y0 = 34, step = (H - 80) / (n - 1), lx = R + 44;
+  const pts = []; let d = `M ${L} -40`;
+  for (let i = 0; i < n; i++) { const x = i % 2 ? R : L, y = y0 + i * step, px = i ? pts[i - 1][0] : L, py = i ? pts[i - 1][1] : -40; d += ` C ${px} ${py + (y - py) * .55}, ${x} ${y - (y - py) * .55}, ${x} ${y}`; pts.push([x, y]); }
+  const lp = pts[n - 1]; d += ` C ${lp[0]} ${H - 20}, ${(L + R) / 2} ${H - 10}, ${(L + R) / 2} ${H + 40}`;
+  rs.innerHTML = `<path d="${d}" fill="none" stroke="#08393b" stroke-width="44" stroke-linecap="round" opacity=".5" transform="translate(4 7)"/>
+<path d="${d}" fill="none" stroke="#19b3b8" stroke-width="38" stroke-linecap="round"/>
+<path d="${d}" fill="none" stroke="#7fe3e0" stroke-width="18" stroke-linecap="round" opacity=".55"/>
+<path class="flow" d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 46" stroke-linecap="round" opacity=".85"/>
+${pts.map((q, i) => `<line x1="${q[0] + 22}" y1="${q[1]}" x2="${lx - 8}" y2="${q[1]}" stroke="#7fe3e0" stroke-width="1.5" stroke-dasharray="2 4"/><circle cx="${q[0]}" cy="${q[1]}" r="21" fill="#ff6b57" stroke="#fff" stroke-width="4"/><text x="${q[0]}" y="${q[1] + 7}" text-anchor="middle" fill="#fff" style="font:800 19px Rubik,system-ui,sans-serif">${i + 1}</text>`).join('')}`;
+  top.forEach((p, i) => { const a = document.createElement('a'); a.href = '#' + p.id; const y = pts[i][1];
+    a.style.top = (y - 22) + 'px'; a.style.left = lx + 'px'; a.style.width = (W - lx - 4) + 'px';
+    a.innerHTML = `<b>${esc(p.n)}</b><small>Note ${fmt(p.sc)} · ${p.d} Fahrt</small>`; rv.appendChild(a); });
+}
+const ro = new ResizeObserver(() => { if (ranked.length) drawRiver(); }); ro.observe(rv);
+
+/* ---------- Direktvergleich ---------- */
+function renderPick() {
+  if (!Array.isArray(sel) || !sel.length) sel = ranked.slice(0, 3).map(p => p.id);
+  $('pick').innerHTML = ranked.map(p => { const on = sel.includes(p.id); return `<button type="button" data-id="${p.id}" aria-pressed="${on}" ${!on && sel.length >= 3 ? 'disabled' : ''}>${esc(p.n)}</button>`; }).join('');
+}
+function renderCmp() {
+  const ps = sel.map(id => ranked.find(p => p.id === id)).filter(Boolean);
+  const box = $('cmp');
+  if (!ps.length) { box.innerHTML = '<div style="padding:20px">Wähle oben mindestens einen Park.</div>'; return; }
+  box.style.setProperty('--cols', `repeat(${ps.length},minmax(0,1fr))`);
+  const best = (vals, hi = true) => { const ok = vals.filter(v => v != null); const b = hi ? Math.max(...ok) : Math.min(...ok); return vals.map(v => ps.length > 1 && v === b); };
+  const row = (label, cells, marks) => `<div class="lab">${label}</div><div class="row">${cells.map((c, i) => `<div class="${marks && marks[i] ? 'best' : ''}">${c}</div>`).join('')}</div>`;
+  const pp = ps.map(p => cost(p).pp);
+  let h = `<div class="hd">${ps.map(p => `<div>${esc(p.n)}<small>${p.c} · Platz ${p.r}${p.known ? ' · waren wir' : ''}</small></div>`).join('')}</div>`;
+  h += row('Gesamtnote', ps.map(p => `<span class="big">${fmt(p.sc)}</span>`), best(ps.map(p => +p.sc.toFixed(2))));
+  h += row('Fahrzeit ab Leverkusen', ps.map(p => p.d), best(ps.map(p => mins(p.d)), false));
+  h += row('Wildwasserbahn', ps.map(p => `<span class="stars">${st(p.s[0])}</span><br>${esc(p.ww)}`), best(ps.map(p => p.s[0])));
+  h += row('Aqua Mundo', ps.map(p => `<span class="stars">${st(p.s[1])}</span>`), best(ps.map(p => p.s[1])));
+  h += row('Zustand der Häuser', ps.map(p => `<span class="stars">${st(p.s[2])}</span>`), best(ps.map(p => p.s[2])));
+  h += row('Besondere Häuser für 6', ps.map(p => `<span class="stars">${st(p.s[3])}</span><br>${esc(p.h)}`), best(ps.map(p => p.s[3])));
+  h += row('Restaurants', ps.map(p => `${p.food.length} insgesamt<br>Veggie: ${p.food.filter(f => f[2] === 'v').map(f => esc(f[0])).join(', ') || 'nicht ausdrücklich'}`), best(ps.map(p => p.food.length)));
+  h += row('Essen für Vegetarier', ps.map(p => `<span class="stars">${st(p.s[6])}</span>`), best(ps.map(p => p.s[6])));
+  h += row('Preis p. P. (Premium, 4 Nächte, Schätzung)', ps.map((p, i) => eur(pp[i])), best(pp, false));
+  h += row('Gästenote Parkvakanties', ps.map(p => p.g), best(ps.map(p => p.g === '–' ? null : parseFloat(p.g.replace(',', '.')))));
+  h += row('Beste Reisezeit', ps.map(p => esc(p.t)));
+  h += row('Pro', ps.map(p => p.p.map(esc).join('<br>')));
+  h += row('Contra', ps.map(p => p.cn.map(esc).join('<br>')));
+  box.innerHTML = h;
+}
+$('pick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const id = b.dataset.id; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id].slice(0, 3);
+  store.set('cpsel', sel); renderPick(); renderCmp();
+});
+
+/* ---------- Kostenrechner ---------- */
+const cs = { park: 'kempervennen', h: 1, s: 0, y: 0 };
+const seg = (el, opts, key) => { el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${cs[key] === i}">${o[0]}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cs[key] = +b.dataset.i; el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); }); };
+$('cPark').innerHTML = P.map(p => `<option value="${p.id}">${esc(p.n)}${p.known ? ' (waren wir)' : ''}</option>`).join('');
+seg($('cHouse'), HOUSE, 'h'); seg($('cSeason'), SEASON, 's'); seg($('cStay'), STAY, 'y');
+function calc() {
+  const p = P.find(x => x.id === $('cPark').value) || P[0];
+  const pers = Math.max(1, Math.min(8, +$('cPers').value || 4)), extra = Math.max(0, +$('cExtra').value || 0);
+  const r = cost(p, cs.h, cs.s, cs.y, pers, extra);
+  $('rTitle').textContent = `${p.n} · ${HOUSE[cs.h][0]} · ${STAY[cs.y][0]}`;
+  $('rPP').innerHTML = `${eur(r.pp)} <small>pro Person</small>`;
+  $('rRange').textContent = `Spanne etwa ${eur(r.lo)} bis ${eur(r.hi)} pro Person`;
+  $('rTab').innerHTML = `<tr><td>Ferienhaus (${r.nights} Nächte, ${SEASON[cs.s][0]})</td><td>${eur(r.house)}</td></tr><tr><td>Kurtaxe (geschätzt, ${pers} Pers.)</td><td>${eur(r.tax)}</td></tr><tr><td>Extras</td><td>${eur(r.extra)}</td></tr><tr><td>Gesamt</td><td>${eur(r.total)}</td></tr>`;
+  $('rLink').href = p.url;
+}
+['cPark', 'cPers', 'cExtra'].forEach(id => $(id).addEventListener('input', calc));
+
+/* ---------- Ferienkalender ---------- */
+const Y0 = Date.UTC(2027, 0, 1), DAYS = 365;
+const di = s => Math.round((Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - Y0) / 864e5);
+const dstr = i => { const d = new Date(Y0 + i * 864e5); return d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.'; };
+const wd = i => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(Y0 + i * 864e5).getUTCDay()];
+const busy = new Array(DAYS).fill(false);
+HOL.forEach(h => h.r.forEach(([a, b]) => { for (let i = di(a); i <= di(b); i++) busy[i] = true; }));
+[['2027-02-06', '2027-02-10'], ['2027-05-06', '2027-05-09'], ['2027-05-15', '2027-05-17'], ['2027-05-27', '2027-05-30'], ['2027-10-01', '2027-10-03']].forEach(([a, b]) => { for (let i = di(a); i <= di(b); i++) busy[i] = true; });
+const pct = i => (i / DAYS * 100).toFixed(3) + '%';
+const months = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+const free = []; { let s = null; for (let i = 0; i <= DAYS; i++) { if (i < DAYS && !busy[i]) { if (s === null) s = i; } else if (s !== null) { free.push([s, i - 1]); s = null; } } }
+const freeBars = free.map(([a, b]) => `<i style="left:${pct(a)};width:${pct(b - a + 1)};background:var(--pine)"></i>`).join('');
+$('lanes').innerHTML = `<div class="mon"><span></span><div>${months.map(m => `<span>${m}</span>`).join('')}</div></div>` +
+  HOL.map(h => `<div class="lane"><b>${h.name}</b><div class="track">${h.r.map(([a, b]) => `<i style="left:${pct(di(a))};width:${pct(di(b) - di(a) + 1)};background:${h.col}"></i>`).join('')}</div></div>`).join('') +
+  `<div class="lane"><b>Feiertage</b><div class="track">${FEAST.map(([d, n]) => `<span class="mk" title="${esc(n)}" style="left:${pct(di(d))}"></span>`).join('')}</div></div>` +
+  `<div class="lane"><b style="color:var(--pine)">Frei</b><div class="track">${freeBars}</div></div>`;
+$('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { const n = b - a + 1;
+  return `<div class="win"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span></div>`; }).join('');
+$('feast').textContent = 'Als belegt gezählt: Karneval (6.–10.2.), die Wochenenden um Himmelfahrt (6.5.), Pfingsten (16./17.5.) und Fronleichnam (27.5.) sowie der 3. Oktober. Weihnachten 2027 in Flandern ist voraussichtlich ab 27.12. NRW hat zusätzlich bewegliche Ferientage, die jede Schule selbst festlegt.';
+
+/* ---------- Bedienung ---------- */
+$('sl').addEventListener('input', e => { const i = +e.target.id.slice(1); w[i] = +e.target.value; store.set('cpw', w); renderRank(); });
+$('rst').addEventListener('click', () => { w = DEF.slice(); K.forEach((k, i) => $('w' + i).value = w[i]); store.set('cpw', w); renderRank(); });
+$('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });
+const openHash = () => { const c = document.getElementById(location.hash.slice(1)); const dt = c && c.classList.contains('card') && c.querySelector('details'); if (dt) dt.open = true; };
+window.addEventListener('hashchange', openHash);
+const tabs = [...document.querySelectorAll('.tabs a')];
+const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) tabs.forEach(t => t.classList.toggle('on', t.dataset.s === en.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+['rangliste', 'vergleich', 'parks', 'kosten', 'kalender'].forEach(id => io.observe($(id)));
+
+renderRank(); calc(); openHash();
+}
