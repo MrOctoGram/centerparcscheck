@@ -138,7 +138,7 @@ ${pts.map((p, i) => `<g class="pt${i === sel ? ' on' : ''}${i === mi ? ' mi' : '
 ${pts.map((p, i) => (i % every === 0 && pts.length - 1 - i >= every * .6) || i === pts.length - 1 ? `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" class="ax">${esc(p.s || p.x)}</text>` : '').join('')}
 </svg>`;
 }
-let prPark = store.get('cpprp', null), prSel = null;
+let prPark = store.get('cpprp', null), prSel = null, prArr = [];
 function renderPrices() {
   const box = $('prices'); if (!box) return;
   if (!PR || !PR.watch || !Object.keys(PR.watch).length) {
@@ -147,18 +147,20 @@ function renderPrices() {
   const parks = [...new Set(W.map(w => w.park))];
   if (!parks.includes(prPark)) prPark = parks[0];
   $('prStand').textContent = `Stand ${ddY(PR.updated)} · täglich aktualisiert · ${PR.runs.length} ${PR.runs.length === 1 ? 'Lauf' : 'Läufe'} bisher`;
-  // je Anreise den günstigsten Haustyp
-  const by = {}; W.filter(w => w.park === prPark).forEach(w => { const c = by[w.arrive]; if (!c || w.h.at(-1)[1] < c.h.at(-1)[1]) by[w.arrive] = w; });
-  const arr = Object.keys(by).sort();
+  // je Anreise die günstigste Variante, die zum Profil passt (sonst alle)
+  const pp = cur(), fitW = x => x.pers >= pp.pers && x.rooms >= (pp.rooms || 1);
+  const WP = W.filter(w => w.park === prPark), anyFit = WP.some(fitW);
+  const by = {}; WP.filter(w => !anyFit || fitW(w)).forEach(w => { const c = by[w.arrive]; if (!c || w.h.at(-1)[1] < c.h.at(-1)[1]) by[w.arrive] = w; });
+  const arr = prArr = Object.keys(by).sort();
   if (!arr.includes(prSel)) { const vals = arr.map(a => by[a].h.at(-1)[1]); prSel = arr[vals.indexOf(Math.min(...vals))]; }
   const si = arr.indexOf(prSel), w = by[prSel];
-  const best = W.reduce((m, x) => { const k = x.park + x.arrive; if (!m[k] || x.h.at(-1)[1] < m[k].h.at(-1)[1]) m[k] = x; return m; }, {});
+  const best = W.filter(fitW).reduce((m, x) => { const k = x.park + x.arrive; if (!m[k] || x.h.at(-1)[1] < m[k].h.at(-1)[1]) m[k] = x; return m; }, {});
   const top = Object.values(best).sort((a, b) => a.h.at(-1)[1] - b.h.at(-1)[1]).slice(0, 5);
   const pn = id => (P.find(p => p.id === id) || { n: id }).n;
   const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'], wd = a => WD[new Date(a + 'T12:00:00Z').getUTCDay()];
   const mon = wd(w.arrive) === 'Mo';
   box.innerHTML = `<label class="prsel">Park<select id="prPark">${parks.map(id => `<option value="${id}"${id === prPark ? ' selected' : ''}>${esc(pn(id))}</option>`).join('')}</select></label>
-<h3>Preis je Anreise-${mon ? 'Montag' : 'Sonntag'}</h3><p class="note">Günstigstes Haus mit mind. ${w.rooms} Schlafzimmern, ${mon ? 'Montag bis Samstag (hier keine Sonntagsanreise)' : 'Sonntag bis Freitag'} (${w.nights} Nächte). Punkt antippen zeigt den Verlauf.</p>
+<h3>Preis je Anreise-${mon ? 'Montag' : 'Sonntag'}</h3><p class="note">Günstigste ${anyFit ? `Variante für das Profil „${esc(pp.name)}“ (mind. ${pp.pers} Pers., ${pp.rooms} Schlafzimmer)` : 'gelesene Variante (keine passt zum Profil)'}, ${mon ? 'Montag bis Samstag (hier keine Sonntagsanreise)' : 'Sonntag bis Freitag'} (${w.nights} Nächte). Punkt antippen zeigt den Verlauf.</p>
 <div class="chart" id="prA">${lineChart(arr.map(a => ({ x: `${wd(a)} ${dd(a)}`, s: ddS(a), y: by[a].h.at(-1)[1] })), { sel: si, label: 'Preis je Anreisetag' })}</div>
 <h3>So hat sich der Preis entwickelt</h3><p class="note"><b>${esc(pn(prPark))}</b>, ${esc(w.name)} (${w.pers} Pers., ${w.rooms} Schlafzimmer), ${wd(w.arrive)} ${dd(w.arrive)} – ${wd(addD(w.arrive, w.nights))} ${dd(addD(w.arrive, w.nights))}: jetzt <b>${eur(w.h.at(-1)[1])}</b>${w.h.length > 1 ? `, zuerst gesehen ${eur(w.h[0][1])} am ${ddS(w.h[0][0])}, günstigster Stand ${eur(Math.min(...w.h.map(e => e[1])))}` : ' – Verlauf startet mit dem ersten Lauf'}.</p>
 <div class="chart">${lineChart(histPts(w.h), { step: true, label: 'Preisverlauf' })}</div>
@@ -171,11 +173,11 @@ function histPts(h) { // Stufen bis heute verlängern
   return pts;
 }
 document.addEventListener('change', e => { if (e.target.id === 'prPark') { prPark = e.target.value; prSel = null; store.set('cpprp', prPark); renderPrices(); } });
-document.addEventListener('click', e => { const g = e.target.closest('#prA .pt'); if (!g) return; const by = Object.values(PR.watch).filter(w => w.park === prPark && w.seen === PR.updated).map(w => w.arrive); prSel = [...new Set(by)].sort()[+g.dataset.i]; renderPrices(); });
+document.addEventListener('click', e => { const g = e.target.closest('#prA .pt'); if (!g) return; prSel = prArr[+g.dataset.i]; renderPrices(); });
 function loadPrices() {
   fetch('prices.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
     PR = d || { parks: {}, watch: {}, details: {}, runs: [] };
-    renderPrices(); renderRank(); calc();
+    renderPrices(); renderRank(); calc(); renderCal();
   });
 }
 
@@ -456,8 +458,8 @@ function renderCal() {
   h += lane('Feiertage', FEAST.map(([d, n]) => `<span class="mk" title="${esc(n)}" style="left:${pct(di(d))}"></span>`).join(''));
   h += lane('<span style="color:var(--pine)">Frei</span>', free.map(([a, b]) => `<i style="left:${pct(a)};width:${pct(b - a + 1)};background:var(--pine)"></i>`).join(''));
   $('lanes').innerHTML = h;
-  $('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { const n = b - a + 1;
-    return `<div class="win"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span></div>`; }).join('') || '<p class="note">Mit dieser Auswahl gibt es kein freies Fenster von einer Woche.</p>';
+  $('wins').innerHTML = free.filter(([a, b]) => b - a + 1 >= 7).map(([a, b]) => { const n = b - a + 1, t = winTeaser(a, b);
+    return `<button type="button" class="win" data-a="${a}" data-b="${b}"><b>${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}</b><span>${n >= 14 ? Math.floor(n / 7) + ' Wochen' : n + ' Tage'} ohne Ferien</span><em class="wt2">${t}</em></button>`; }).join('') || '<p class="note">Mit dieser Auswahl gibt es kein freies Fenster von einer Woche.</p>';
   const counted = HOL.filter(isOn).map(x => x.grp === 'DE' ? x.name : `${HG.find(g => g[0] === x.grp)[1]} ${x.name}`.replace('Belgien Flandern', 'Flandern'));
   $('wcount').textContent = counted.length ? `Gezählt: ${counted.join(', ')}${bridgeOn ? ' und die Brückentage' : ''}.` : 'Keine Region ausgewählt.';
   const tp = TIMES.find(t => t[0] === cur().time), M = tp[2];
@@ -471,6 +473,71 @@ function renderCal() {
 }
 $('lanes').addEventListener('change', e => { const t = e.target; if (t.id === 'brOn') { bridgeOn = t.checked; store.set('cpbr', bridgeOn); } else if (t.dataset.k) { hon[t.dataset.k] = t.checked; store.set('cphol', hon); } else return; renderCal(); });
 $('lanes').addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('hg')) d.open ? openG.add(d.dataset.g) : openG.delete(d.dataset.g); }, true);
+
+/* ---------- Preise je freiem Fenster ---------- */
+const WDS = s => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(s + 'T12:00:00Z').getUTCDay()];
+const vk = x => `${x.name}|${x.pers}|${x.rooms}`;
+const fitV = x => { const pp = cur(); return x.pers >= pp.pers && x.rooms >= (pp.rooms || 1); };
+let wMode = store.get('cpwm', 'fit'), wOpen = null;
+function curWatch() { // je Park der neueste Lauf (höchstens 7 Tage alt), nur künftige Anreisen
+  if (!PR || !PR.watch) return [];
+  const all = Object.values(PR.watch), last = {}, lim = addD(PR.updated, -7);
+  all.forEach(w => { if (!last[w.park] || w.seen > last[w.park]) last[w.park] = w.seen; });
+  return all.filter(w => w.seen === last[w.park] && w.seen >= lim && w.arrive > PR.updated);
+}
+function winData(a, b) {
+  const res = {};
+  curWatch().forEach(w => {
+    const s = di(w.arrive); if (s < a || s + w.nights - 1 > b) return;
+    const Pk = res[w.park] = res[w.park] || { park: w.park, seen: w.seen, v: {} };
+    const V = Pk.v[vk(w)] = Pk.v[vk(w)] || { name: w.name, pers: w.pers, rooms: w.rooms, d: [] };
+    V.d.push(w);
+  });
+  Object.values(res).forEach(Pk => Object.values(Pk.v).forEach(V => { V.d.sort((x, y) => x.arrive < y.arrive ? -1 : 1); V.min = Math.min(...V.d.map(w => w.h.at(-1)[1])); }));
+  return res;
+}
+const pName = id => (P.find(p => p.id === id) || { n: id }).n;
+function winTeaser(a, b) {
+  if (!PR) return '';
+  const vs = Object.values(winData(a, b)).flatMap(Pk => Object.values(Pk.v).map(V => ({ ...V, park: Pk.park })));
+  if (!vs.length) { const cw = curWatch(); if (!cw.length) return '';
+    let fits = false; for (let i = a; i + 4 <= b; i++) if (['So', 'Mo'].includes(wd(i))) fits = true;
+    if (!fits) return 'Zu kurz für 5 Nächte ab Sonntag oder Montag';
+    const hz = cw.reduce((m, w) => w.arrive > m ? w.arrive : m, '');
+    return iso(a) > hz ? `Noch keine Preise – der Check schaut bis ${ddS(hz)} voraus` : 'Keine freien Häuser gefunden'; }
+  const f = vs.filter(fitV), m = (f.length ? f : vs).reduce((x, y) => y.min < x.min ? y : x);
+  return `${f.length ? '' : 'nur andere Häuser: '}ab <b>${eur(m.min)}</b> · ${esc(pName(m.park))} – Preise ansehen ›`;
+}
+function renderWin() {
+  if (!wOpen) return;
+  const [a, b] = wOpen, pp = cur(), D = winData(a, b), cw = curWatch();
+  const hz = cw.reduce((m, w) => w.arrive > m ? w.arrive : m, '');
+  const watched = [...new Set(cw.map(w => w.park))];
+  const parks = Object.values(D).map(Pk => { const vs = Object.values(Pk.v), f = vs.filter(fitV);
+    return { ...Pk, vs: (wMode === 'fit' ? f : vs).sort((x, y) => x.min - y.min), nf: f.length, best: Math.min(...(wMode === 'fit' ? f : vs).map(V => V.min)) }; });
+  const shown = parks.filter(Pk => Pk.vs.length).sort((x, y) => x.best - y.best);
+  const other = parks.filter(Pk => !Pk.vs.length);
+  const none = watched.filter(id => !D[id]);
+  const nV = parks.reduce((n, Pk) => n + Object.keys(Pk.v).length, 0);
+  const row = (V, park) => { const T = PR.parks[park] && PR.parks[park].types[vk(V)];
+    return `<li class="${fitV(V) ? 'fit' : ''}"><div class="hn"><b>${esc(V.name)}</b><span>${V.pers} Pers. · ${V.rooms} Schlafzimmer${T && T.m2 ? ` · ${T.m2} m²` : ''}${fitV(V) ? ' · passt' : ''}</span></div>
+<div class="ars">${V.d.map(w => { const p = w.h.at(-1)[1], lo = p === V.min; return `<span class="ar${lo ? ' lo' : ''}" title="${esc(trendTxt(w.h))}">${WDS(w.arrive)} ${ddS(w.arrive)}<b>${eur(p)}</b>${w.h.length > 1 && w.h.at(-1)[1] !== w.h.at(-2)[1] ? `<i class="${w.h.at(-1)[1] < w.h.at(-2)[1] ? 'dn' : 'up'}">${w.h.at(-1)[1] < w.h.at(-2)[1] ? '▼' : '▲'}</i>` : ''}</span>`; }).join('')}</div></li>`; };
+  $('wTitle').textContent = `${wd(a)} ${dstr(a)} – ${wd(b)} ${dstr(b)}`;
+  $('wBody').innerHTML = `<p class="note">Preis pro Haus für 5 Nächte ohne Kurtaxe, je Anreisetag im Fenster (Sonntag bis Freitag, in Parks ohne Sonntagsanreise Montag bis Samstag). Hervorgehoben: passt zum Profil „${esc(pp.name)}“ (mind. ${pp.pers} Pers., ${pp.rooms} Schlafzimmer). Günstigster Termin je Haus in Koralle.</p>
+<div class="seg2 wseg" role="tablist" aria-label="Häuser"><button type="button" role="tab" data-wm="fit" aria-selected="${wMode === 'fit'}">Passende Häuser</button><button type="button" role="tab" data-wm="all" aria-selected="${wMode === 'all'}">Alle Varianten (${nV})</button></div>
+${shown.map(Pk => `<div class="wp"><div class="wph"><a href="#park/${Pk.park}" data-close>${esc(pName(Pk.park))}</a><span>ab <b>${eur(Pk.best)}</b></span></div>${Pk.seen !== PR.updated ? `<p class="note">Stand ${dd(Pk.seen)} – heute nicht lesbar.</p>` : ''}<ul class="hl">${Pk.vs.map(V => row(V, Pk.park)).join('')}</ul></div>`).join('')
+  || `<p class="note">${nV ? 'Kein passendes Haus mit Preis in diesem Fenster. Unter „Alle Varianten“ stehen die anderen.' : 'Für dieses Fenster gibt es noch keine Preise.'}</p>`}
+${other.length ? `<p class="note">Nur andere Häuser gelesen: ${other.map(Pk => `${esc(pName(Pk.park))} (ab ${eur(Math.min(...Object.values(Pk.v).map(V => V.min)))})`).join(', ')}.</p>` : ''}
+${none.length ? `<p class="note">Ohne Preis in diesem Fenster: ${none.map(id => esc(pName(id))).join(', ')}.</p>` : ''}
+${hz && iso(b) > hz ? `<p class="note">Der tägliche Check schaut bis ${dd(hz)} voraus (montags weiter). Spätere Anreisen kommen nach und nach dazu.</p>` : ''}
+<p class="note">Geprüft werden die Favoriten aus watch.json. Center Parcs zeigt pro Park nur wenige Häuser mit Kalender, deshalb sind je Park meist zwei bis drei Varianten dabei und nicht jeder Haustyp.</p>`;
+}
+const trendTxt = h => h.length > 1 ? `zuerst ${eur(h[0][1])} am ${ddS(h[0][0])}, günstigster Stand ${eur(Math.min(...h.map(e => e[1])))}` : `gesehen ab ${ddS(h[0][0])}`;
+const wdlg = $('wDlg');
+$('wins').addEventListener('click', e => { const bt = e.target.closest('.win'); if (!bt || !PR) return; wOpen = [+bt.dataset.a, +bt.dataset.b]; renderWin(); wdlg.showModal(); });
+wdlg.addEventListener('click', e => { const m = e.target.closest('[data-wm]'); if (m) { wMode = m.dataset.wm; store.set('cpwm', wMode); renderWin(); return; }
+  if (e.target === wdlg || e.target.closest('#wClose') || e.target.closest('[data-close]')) wdlg.close(); });
+wdlg.addEventListener('close', () => { wOpen = null; });
 renderCal();
 $('feast').textContent = 'Brückentage: Karneval (6.–10.2.), die Wochenenden um Himmelfahrt (6.5.), Pfingsten (16./17.5.) und Fronleichnam (27.5.) sowie der 3. Oktober. Deutsche Schulen haben zusätzlich bewegliche Ferientage, die jede Schule selbst festlegt; einzelne davon sind oben schon enthalten. * = noch nicht amtlich oder geschätzt.';
 

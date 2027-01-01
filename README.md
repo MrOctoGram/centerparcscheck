@@ -23,5 +23,8 @@ Ein geplanter Lauf liest jeden Morgen bei Center Parcs die Preise und schreibt s
 
 - pro Park alle Haustypen mit Personen, Schlafzimmern, m², Bädern, Esstisch (falls in der Ausstattung genannt) und dem günstigsten freien Termin samt Verlauf,
 - für die Parks aus `watch.json` den Preis jedes Anreise-Sonntags (Sonntag bis Freitag, 5 Nächte) und dessen Entwicklung als Diagramm.
+- im Ferienkalender: jedes freie Fenster lässt sich antippen und zeigt die beobachteten Parks mit allen gelesenen Ferienhausvarianten und dem Preis je Anreisetag im Fenster. Passende Häuser (laut Profil) sind hervorgehoben; „Alle Varianten“ zeigt auch die übrigen.
+
+`tools/watch_calendar.js` liest seit Januar 2027 den Kalender jeder Ferienhausvariante (ab `persons` Personen) mit, die ihm auf den Detailseiten begegnet. Center Parcs zeigt dort je Park aber nur wenige verschiedene Häuser, deshalb sind es meist zwei bis drei Varianten pro Park.
 
 Der Lauf öffnet nur normale Parkseiten ohne Such-Parameter (so erlaubt es die robots.txt von Center Parcs) und bucht nichts. `tools/merge_prices.py` fügt einen Tageslauf (`raw/JJJJ-MM-TT.json`, nicht im Repo) in `prices.json` ein; das Format steht oben in der Datei. Welche Parks beobachtet werden, steht in `watch.json`.
