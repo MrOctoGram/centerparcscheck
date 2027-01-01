@@ -1,0 +1,23 @@
+name: Preisalarm
+on:
+  push:
+    branches: [main]
+    paths: [prices.json, tools/alarm.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alarm
+jobs:
+  alarm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/alarm.py
+      - name: Festhalten
+        run: |
+          git add alarm.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Preisalarm $(python3 -c "import json;print(json.load(open('alarm.json'))['tag'])")"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1

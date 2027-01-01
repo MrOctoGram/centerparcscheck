@@ -28,3 +28,6 @@ Ein geplanter Lauf liest jeden Morgen bei Center Parcs die Preise und schreibt s
 `tools/watch_calendar.js` liest seit Januar 2027 den Kalender jeder Ferienhausvariante (ab `persons` Personen) mit, die ihm auf den Detailseiten begegnet. Center Parcs zeigt dort je Park aber nur wenige verschiedene Häuser, deshalb sind es meist zwei bis drei Varianten pro Park.
 
 Der Lauf öffnet nur normale Parkseiten ohne Such-Parameter (so erlaubt es die robots.txt von Center Parcs) und bucht nichts. `tools/merge_prices.py` fügt einen Tageslauf (`raw/JJJJ-MM-TT.json`, nicht im Repo) in `prices.json` ein; das Format steht oben in der Datei. Welche Parks beobachtet werden, steht in `watch.json`.
+
+## Preisalarm
+Ändert sich `prices.json`, schreibt `tools/alarm.py` die deutlich günstiger gewordenen Termine nach `alarm.json` (mindestens 30 € und 6 %, je Park und Anreise nur das günstigste Haus). Der Tom-Hub liest die Datei stündlich und schickt daraus eine Nachricht.
