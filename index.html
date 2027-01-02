@@ -165,6 +165,7 @@ section.view{padding:0}
 <style>
 .hero{background:linear-gradient(180deg,#0b4d4f 0%,#0d5f61 55%,#0b4d4f 100%);color:#fff;padding:calc(36px + env(safe-area-inset-top)) 0 20px;overflow:hidden}
 .hero h1{font-size:clamp(42px,11vw,76px);max-width:9ch}
+@media(min-width:620px) and (min-height:560px){.hero h1{max-width:16ch}}
 .hero p{color:#cdeeed;max-width:34ch;margin:14px 0 0;font-size:18px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 @media(min-width:880px){.hgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
