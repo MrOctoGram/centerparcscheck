@@ -193,7 +193,7 @@ section.view{padding:0}
 <h2 class="sh">Die Top 3 für euch</h2>
 <p class="lead" id="topLead"></p>
 <div class="top3" id="top3"></div>
-<div class="startacts"><a class="btn fill" href="#parks">Alle Parks ansehen</a><button class="btn" type="button" data-open="settings">Gewichtung anpassen</button><a class="btn" href="#abstimmen" data-nurhub hidden>Gemeinsam entscheiden</a></div>
+<div class="startacts"><a class="btn fill" href="#parks">Alle Parks ansehen</a><button class="btn" type="button" data-open="settings">Gewichtung anpassen</button><a class="btn" href="#abstimmen" data-nurhub hidden>Gemeinsam entscheiden, Packliste, Kosten</a></div>
 </div>
 </section>
 
@@ -223,7 +223,7 @@ section.view{padding:0}
 <style>
 #abstimmen form,#abstimmen .in{display:grid;gap:14px}#abstimmen h3{font-size:22px;margin:22px 0 4px}#abstimmen>.btn,#abstimmen form>.btn{justify-self:start}#abstimmen .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#abstimmen label{display:grid;gap:5px;font-weight:600;min-width:0}#abstimmen input{font:inherit;width:100%;min-width:0;min-height:46px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;-webkit-appearance:none;appearance:none}
 .abl{list-style:none;margin:0;padding:0}.abl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.abl small,.abz small,.abb small{display:block;color:var(--mut);font-weight:400;font-size:14px}.abl .x{min-width:44px;min-height:44px;border:0;background:none;cursor:pointer;font-weight:700;color:inherit}
-.abz{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;font-size:17px;cursor:pointer;color:inherit}.abf{color:light-dark(#b3261e,#ffb4a9);font-weight:700}.abno{color:light-dark(#b3261e,#ffb4a9)!important}.ablink{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.abtop{font-family:var(--disp);font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.1;margin-top:4px}
+.abz.reise{cursor:default}.abz.reise .startacts{margin-top:10px}.abz{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;font-size:17px;cursor:pointer;color:inherit}.abf{color:light-dark(#b3261e,#ffb4a9);font-weight:700}.abno{color:light-dark(#b3261e,#ffb4a9)!important}.ablink{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.abtop{font-family:var(--disp);font-weight:800;font-size:clamp(28px,8vw,40px);line-height:1.1;margin-top:4px}
 .abb{display:grid;gap:12px;margin:8px 0 14px}.abb>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:end;font-weight:600}.abb b{font-family:var(--disp);font-size:20px}.abb i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.abb u{display:block;height:100%}
 </style>
 <section class="view" data-view="abstimmen" hidden><div class="in" id="abstimmen"></div></section>
