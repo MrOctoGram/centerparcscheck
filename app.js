@@ -624,8 +624,8 @@ renderProfile(); $('cPers').value = Math.min(12, cur().pers);
 $('flt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; document.querySelectorAll('#flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderRank(); });
 $('pickQ').addEventListener('input', e => { pickQ = e.target.value; renderPick(); });
 /* ---------- Ansichten ---------- */
-let view = 'start';
-const VT = { start: '', parks: 'Parks', park: '', vergleich: 'Vergleich', preise: 'Preise', planen: 'Planen' };
+let view = 'start', zeigeAb = () => {};
+const VT = { start: '', parks: 'Parks', park: '', vergleich: 'Vergleich', preise: 'Preise', planen: 'Planen', abstimmen: 'Abstimmen' };
 const LEGACY = { rangliste: 'parks', kosten: 'planen/kosten', kalender: 'planen/kalender' };
 function setPlan(k) { document.querySelectorAll('#planSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === k)); document.querySelectorAll('#planen .panel').forEach(x => x.hidden = x.dataset.panel !== k); }
 function route() {
@@ -636,9 +636,10 @@ function route() {
   if (!VT.hasOwnProperty(v)) v = 'start';
   const prev = view + (detailId || ''); view = v;
   document.querySelectorAll('.view').forEach(s => s.hidden = s.dataset.view !== v);
-  document.querySelectorAll('.tabs a').forEach(t => t.classList.toggle('on', t.dataset.v === (v === 'park' ? 'parks' : v)));
+  document.querySelectorAll('.tabs a').forEach(t => t.classList.toggle('on', t.dataset.v === (v === 'park' ? 'parks' : v === 'abstimmen' ? 'start' : v)));
   $('abTitle').textContent = VT[v];
   if (v === 'park') { if (detailId !== sub) dtab = 'ueberblick'; detailId = sub; renderDetail(); } else detailId = null;
+  if (v === 'abstimmen') zeigeAb();
   if (v === 'planen') setPlan(sub || document.querySelector('#planSeg [aria-selected=true]').dataset.p);
   if (prev !== view + (detailId || '')) scrollTo(0, 0);
 }
@@ -653,6 +654,95 @@ sd.addEventListener('click', e => { if (e.target === sd) sd.close(); });
 $('sProf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.p === prof.active) return; prof.active = b.dataset.p; saveProf(); applyProfile(); });
 $('sEdit').addEventListener('click', () => { sd.close(); openEditor(false); });
 $('sNew').addEventListener('click', () => { sd.close(); openEditor(true); });
+
+
+/* Gemeinsam entscheiden: Die Gruppe füllt einen Fragebogen aus, daraus entstehen gemeinsame Gewichtung, Parkliste und Termin.
+   Nur im Tom-Hub, der Link selbst geht ohne Anmeldung. Gerechnet wird im Hub, damit alle dasselbe sehen. */
+(() => {
+  const HILFE = ['Lang, kurvig, am besten draußen', 'Größe und Auswahl im Schwimmbad', 'Wie neu und gepflegt die Häuser sind', 'Hausboot, Baumhaus, Sauna im Haus', 'Je näher, desto besser', 'Je günstiger, desto besser', 'Wie gut man vor Ort vegetarisch isst', 'Ein guter Supermarkt in der Nähe'];
+  const box = $('abstimmen'), imHub = () => !!(window.HubSpeicher && window.HubSpeicher.app === 'centerparcs');
+  let d = null, offen = '', neu = null, fehler = '', laeuft = false, sicher = '';
+  const spanne = t => `${WDS(t.von)} ${dd(t.von)} bis ${WDS(t.bis)} ${ddY(t.bis)}`;
+  async function ruf(b) {
+    laeuft = true; fehler = '';
+    try {
+      const r = await fetch('/api/umfragen', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'centerparcs', ...b }) });
+      if (r.type === 'opaqueredirect') throw new Error('Deine Anmeldung ist abgelaufen. Öffne den Hub neu.');
+      const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.error || 'Das hat nicht geklappt. Versuch es gleich noch einmal.');
+      d = o; return o;
+    } catch (e) { fehler = e instanceof TypeError ? 'Keine Verbindung. Abstimmen geht nur online.' : e.message; return null; } finally { laeuft = false; }
+  }
+  /** Freie Fenster aus dem Kalender als fertige Termine, Sonntag bis Freitag, möglichst mit Preis */
+  function vorschlaege() {
+    const heute = new Date().toISOString().slice(0, 10), je = new Map();
+    for (const x of curWatch().filter(fitV)) { const p = x.h.at(-1)[1], a = je.get(x.arrive); if (!a || p < a.p) je.set(x.arrive, { von: x.arrive, bis: addD(x.arrive, x.nights), p }); }
+    return [...je.values()].filter(x => x.von > heute && !neu.termine.some(t => t.von === x.von)).sort((a, b) => a.p - b.p).slice(0, 8).sort((a, b) => a.von < b.von ? -1 : 1);
+  }
+  /** Günstigster beobachteter Preis für Park und Termin, falls es einen gibt */
+  function preis(park, t) { const a = di(t.von), b = di(t.bis); const W = winData(a, b)[park]; if (!W) return null; const v = Object.values(W.v).filter(fitV); return v.length ? Math.min(...v.map(x => x.min)) : null; }
+  const meld = () => fehler ? `<p class="abf" role="alert">${esc(fehler)}</p>` : '';
+  function formular() {
+    const v = vorschlaege();
+    return `<button type="button" class="btn" data-ab="zurueck">‹ Zurück</button><h2>Neue Abstimmung</h2>
+<form id="abForm" novalidate><div class="two"><label>Name der Reise<input id="abTitel" type="text" maxlength="60" value="${esc(neu.titel)}"></label><label>Wie viele stimmen ab?<input id="abPers" type="number" min="1" max="20" inputmode="numeric" value="${esc(neu.personen)}"></label></div>
+<h3>Mögliche Termine</h3><ul class="abl">${neu.termine.map((t, i) => `<li><span>${spanne(t)}</span><button type="button" class="x" data-ab="tweg" data-i="${i}" aria-label="${spanne(t)} entfernen">✕</button></li>`).join('') || '<li class="note">Noch kein Termin. Nimm einen Vorschlag oder trag selbst einen ein.</li>'}</ul>
+${v.length && neu.termine.length < 12 ? `<p class="note">Mit beobachteten Preisen, antippen zum Übernehmen:</p><div class="chips abv">${v.map(x => `<button type="button" data-ab="vor" data-von="${x.von}" data-bis="${x.bis}">${WDS(x.von)} ${dd(x.von)} · ab ${eur(x.p)}</button>`).join('')}</div>` : ''}
+${neu.termine.length < 12 ? `<div class="two abt"><label>Anreise<input id="abVon" type="date"></label><label>Abreise<input id="abBis" type="date"></label></div><button type="button" class="btn" data-ab="tdazu">Termin hinzufügen</button>` : ''}
+${meld()}<button class="btn fill" type="submit" ${neu.termine.length ? '' : 'disabled'}>Link erstellen</button></form>`;
+  }
+  const balken = e => `<div class="abb">${e.gewichte.map((g, i) => ({ ...g, c: COL[i] })).sort((a, b) => b.wert - a.wert).map(g => `<div><span>${esc(g.n)}<small>${g.von === g.bis ? `alle ${g.von}` : `von ${g.von} bis ${g.bis}`}</small></span><b>${fmt(g.wert)}</b><i><u style="width:${g.wert * 10}%;background:${g.c}"></u></i></div>`).join('')}</div>`;
+  function ergebnis(u) {
+    const e = u.ergebnis; if (!e) return '<p class="lead">Noch keine Antwort. Schick den Link an eure Gruppe.</p>';
+    const t = e.termine[0], top = e.auswahl[0], geld = preis(top.id, t);
+    return `${u.fertig ? '' : '<p class="note">Zwischenstand, nur du siehst ihn. Die anderen sehen das Ergebnis, sobald alle geantwortet haben oder du beendest.</p>'}
+<div class="res"><div style="color:#bfe9e7;font-weight:700">Am besten passt</div><div class="abtop">${esc(top.n)}</div><div class="rng">${spanne(t)}${geld ? ` · Haus ab ${eur(geld)}` : ''}</div>${top.gegen.length ? `<p class="note">Aber: ${esc(top.gegen.join(', '))}.</p>` : ''}${t.nein.length ? `<p class="note">Der Termin geht nicht für ${esc(t.nein.join(', '))}.</p>` : ''}<a class="btn" href="#park/${esc(top.id)}">Zum Steckbrief</a></div>
+<h3>Eure gemeinsame Gewichtung</h3><p class="note">Jede Person zählt gleich viel, auch wenn jemand überall hohe Werte vergibt.</p>${balken(e)}<button type="button" class="btn" data-ab="nimm">Als Gewichtung für „${esc(cur().name)}“ übernehmen</button>
+<h3>Die Parks</h3>${e.auswahl.slice(0, 8).map((p, i) => `<a class="lr" href="#park/${esc(p.id)}"><span class="n">${i + 1}</span><span class="nm">${esc(p.n)}<small>${e.namen.map((n, j) => `${esc(n)} ${fmt(p.je[j])}`).join(' · ')}</small>${p.gegen.length ? `<small class="abno">${esc(p.gegen.join(', '))}</small>` : ''}</span><span class="v">${fmt(p.note)}</span></a>`).join('')}
+<h3>Die Termine</h3><ul class="abl">${e.termine.map(t => `<li><span><b>${spanne(t)}</b><small>${[t.ja.length && `passt: ${t.ja.join(', ')}`, t.zurnot.length && `zur Not: ${t.zurnot.join(', ')}`, t.nein.length && `geht nicht: ${t.nein.join(', ')}`].filter(Boolean).map(esc).join(' · ')}</small></span></li>`).join('')}</ul>`;
+  }
+  function einzeln(u) {
+    const m = u.stimmen.filter(s => s.notiz);
+    return `<button type="button" class="btn" data-ab="zurueck">‹ Alle Abstimmungen</button><h2>${esc(u.titel)}</h2><p class="lead">${u.zu ? 'Beendet. ' : ''}${u.stimmen.length} von ${Math.max(u.personen, u.stimmen.length)} haben abgestimmt.</p>
+${u.zu ? '' : `<div class="startacts"><button type="button" class="btn fill" data-ab="teilen">Link verschicken</button></div><p class="note ablink">${esc(d.adresse + u.id)}</p>`}${ergebnis(u)}
+${m.length ? `<h3>Nachrichten an dich</h3>${m.map(s => `<p><b>${esc(s.name)}:</b> ${esc(s.notiz)}</p>`).join('')}` : ''}
+${u.stimmen.length ? `<h3>Wer hat abgestimmt?</h3><ul class="abl">${u.stimmen.map(s => `<li><span>${esc(s.name)}</span><button type="button" class="x" data-ab="streichen" data-id="${s.id}" aria-label="Stimme von ${esc(s.name)} löschen">${sicher === `s${s.id}` ? 'Wirklich?' : '✕'}</button></li>`).join('')}</ul>` : ''}${meld()}
+<div class="startacts"><button type="button" class="btn" data-ab="${u.zu ? 'oeffnen' : 'schliessen'}">${u.zu ? 'Wieder öffnen' : 'Abstimmung beenden'}</button><button type="button" class="btn" data-ab="weg">${sicher === 'weg' ? 'Wirklich löschen?' : 'Löschen'}</button></div>`;
+  }
+  function male() {
+    if (view !== 'abstimmen') return; let h;
+    const u = d && d.umfragen.find(x => x.id === offen);
+    if (!imHub()) h = '<h2>Gemeinsam entscheiden</h2><p class="lead">Abstimmungen gibt es im Tom-Hub.</p>';
+    else if (neu) h = formular();
+    else if (u) h = einzeln(u);
+    else h = `<h2>Gemeinsam entscheiden</h2><p class="lead">Alle sagen auf ihrem Handy, was ihnen von 1 bis 10 wichtig ist und wann sie können. Daraus entstehen eure gemeinsame Gewichtung, der passende Park und der beste Termin. Ein Zugang zum Hub ist dafür nicht nötig.</p><div class="startacts"><button type="button" class="btn fill" data-ab="neu">Neue Abstimmung</button></div>${meld()}${fehler ? '<button type="button" class="btn" data-ab="laden">Noch einmal versuchen</button>' : ''}
+${!d ? (fehler ? '' : '<p class="note">Lädt …</p>') : d.umfragen.map(x => `<button type="button" class="abz" data-ab="auf" data-id="${x.id}"><b>${esc(x.titel)}</b><small>${x.fertig ? 'Ergebnis steht' : `${x.stimmen.length} von ${x.personen} haben abgestimmt`}</small></button>`).join('')}`;
+    box.innerHTML = h;
+  }
+  async function zeige() { male(); if (imHub() && !neu && !laeuft) { await ruf({ aktion: 'liste' }); if (!neu) male(); } }
+  const merke = () => { if (neu && $('abTitel')) { neu.titel = $('abTitel').value; neu.personen = $('abPers').value; } };
+  const TUN = {
+    zurueck() { if (neu) neu = null; else offen = ''; fehler = ''; zeige(); scrollTo(0, 0); }, laden: zeige,
+    neu() { neu = { titel: `Center Parcs ${new Date().getFullYear()}`, personen: String(cur().pers), termine: [] }; fehler = ''; male(); scrollTo(0, 0); },
+    auf(b) { offen = b.dataset.id; fehler = ''; male(); scrollTo(0, 0); },
+    tweg(b) { merke(); neu.termine.splice(+b.dataset.i, 1); male(); }, vor(b) { merke(); dazu(b.dataset.von, b.dataset.bis); },
+    tdazu() { merke(); const a = $('abVon').value, b = $('abBis').value; if (!a || !b) fehler = 'Wähle An- und Abreise.'; else if (a >= b) fehler = 'Die Abreise muss nach der Anreise liegen.'; else if (a <= new Date().toISOString().slice(0, 10)) fehler = 'Dieser Termin ist schon vorbei.'; else if (neu.termine.some(t => t.von === a && t.bis === b)) fehler = 'Diesen Termin gibt es schon.'; else return dazu(a, b); male(); },
+    async teilen() { const u = d.umfragen.find(x => x.id === offen), url = d.adresse + u.id; try { if (navigator.share) await navigator.share({ title: u.titel, text: `${u.titel}: Sag in zwei Minuten, was dir wichtig ist und wann du kannst.`, url }); else { await navigator.clipboard.writeText(url); fehler = ''; document.querySelector('[data-ab=teilen]').textContent = 'Link kopiert'; } } catch (e) { /* abgebrochen, der Link steht darunter */ } },
+    nimm() { const e = d.umfragen.find(x => x.id === offen).ergebnis; w = e.gewichte.map(g => Math.round(g.wert / 10 * 6)); cur().w = w.slice(); saveProf(); syncSliders(); renderRank(); document.querySelector('[data-ab=nimm]').textContent = 'Übernommen'; },
+    async schliessen() { await ruf({ aktion: 'schliessen', id: offen }); male(); }, async oeffnen() { await ruf({ aktion: 'oeffnen', id: offen }); male(); },
+    async weg() { if (sicher !== 'weg') { sicher = 'weg'; male(); return; } sicher = ''; if (await ruf({ aktion: 'weg', id: offen })) offen = ''; male(); },
+    async streichen(b) { const k = `s${b.dataset.id}`; if (sicher !== k) { sicher = k; male(); return; } sicher = ''; await ruf({ aktion: 'streichen', stimme: +b.dataset.id }); male(); }
+  };
+  function dazu(von, bis) { neu.termine.push({ von, bis }); neu.termine.sort((a, b) => a.von < b.von ? -1 : 1); fehler = ''; male(); }
+  box.addEventListener('click', e => { const b = e.target.closest('[data-ab]'); if (!b || laeuft) return; if (!['weg', 'streichen'].includes(b.dataset.ab)) sicher = ''; TUN[b.dataset.ab](b); });
+  box.addEventListener('submit', async e => {
+    e.preventDefault(); if (laeuft) return; merke();
+    const r = await ruf({ aktion: 'anlegen', titel: neu.titel, personen: Number(neu.personen), kriterien: K.map((n, i) => ({ n, hilfe: HILFE[i] })), auswahl: P.map(p => ({ id: p.id, n: p.n, ort: p.loc, minuten: mins(p.d), neu: !p.known, w: p.s.map(v => v ?? null) })), termine: neu.termine });
+    if (r) { neu = null; offen = r.id; scrollTo(0, 0); } male();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'abstimmen' && !neu) zeige(); });
+  if (imHub()) document.querySelectorAll('[data-nurhub]').forEach(x => x.hidden = false);
+  zeigeAb = zeige;
+})();
 
 route(); renderRank(); calc(); loadPrices();
 }
